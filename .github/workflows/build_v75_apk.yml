@@ -26,6 +26,14 @@ jobs:
           java-version: '17'
           cache: 'gradle'
 
+      - name: Prepare Android SDK local.properties & Linux buildPython
+        run: |
+          SDK_DIR="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          echo "sdk.dir=${SDK_DIR}" > local.properties
+          if [ -f pyramid/build.gradle ]; then
+            sed -i 's|buildPython(.*)|buildPython("python3")|g' pyramid/build.gradle
+          fi
+
       - name: Build java64 arm64-v8a APK
         run: |
           mkdir -p build_logs
