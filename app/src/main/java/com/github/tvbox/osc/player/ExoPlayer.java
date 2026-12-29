@@ -107,7 +107,7 @@ public class ExoPlayer extends ExoMediaPlayer {
                             .setUsage(C.USAGE_MEDIA)
                             .setContentType(C.CONTENT_TYPE_MOVIE)
                             .build(),
-                    true
+                    false
             );
         }
         bufferingHandler = new Handler(mInternalPlayer.getApplicationLooper());
@@ -238,7 +238,7 @@ public class ExoPlayer extends ExoMediaPlayer {
             }
         })
                 .setEnableDecoderFallback(true)
-                .setExtensionRendererMode(DefaultRenderersFactory.EXTENSION_RENDERER_MODE_ON);
+                .setExtensionRendererMode(DefaultRenderersFactory.EXTENSION_RENDERER_MODE_PREFER);
         // V75 (Android 10 / SDK 29): keep MediaCodec asynchronous queueing enabled for smooth 4K high-bitrate playback
         return factory;
     }
