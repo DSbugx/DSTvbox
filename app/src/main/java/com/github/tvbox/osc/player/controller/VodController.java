@@ -1249,14 +1249,14 @@ public class VodController extends BaseController {
 
     public void updateDanmuBtn() {
         if (mDanmuSettingBtn == null) return;
-        mDanmuSettingBtn.setVisibility(DanmuHelper.isOpen() ? VISIBLE : GONE);
+        mDanmuSettingBtn.setVisibility(GONE);
         updatePlayLabelVisibility();
     }
 
     public void updateDanmuSearchUiBtn() {
         if (mDanmuSearchUiBtn == null) return;
         boolean hasDanmuSearchUi = ApiConfig.get().hasDanmuSearchUi();
-        mDanmuSearchUiBtn.setVisibility(hasDanmuSearchUi ? VISIBLE : GONE);
+        mDanmuSearchUiBtn.setVisibility(GONE);
         updatePlayLabelVisibility();
     }
 

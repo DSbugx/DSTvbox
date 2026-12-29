@@ -214,7 +214,7 @@ public class PlayFragment extends BaseLazyFragment {
     }
 
     private void startDanmuIfReady() {
-        if (danmuLoadController != null) danmuLoadController.startIfReady();
+        // Danmu permanently removed in V75 build
     }
 
     private void resetDanmuState() {
@@ -222,6 +222,7 @@ public class PlayFragment extends BaseLazyFragment {
     }
 
     private void reloadDanmuForPlayback() {
+        if (true) return;
         if (danmuLoadController != null) danmuLoadController.reloadForPlayback();
     }
 

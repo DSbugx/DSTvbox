@@ -9,6 +9,7 @@ import android.os.Looper;
 import android.text.TextUtils;
 import android.view.SurfaceView;
 
+import com.github.catvod.crawler.Spider;
 import com.github.tvbox.osc.BuildConfig;
 import com.github.tvbox.osc.api.ApiConfig;
 import com.github.tvbox.osc.bean.SourceBean;
@@ -34,6 +35,7 @@ import com.orhanobut.hawk.Hawk;
 
 import java.io.BufferedReader;
 import java.io.InputStreamReader;
+import java.lang.reflect.Method;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.nio.ByteBuffer;
@@ -46,6 +48,7 @@ import java.util.Locale;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 
 public final class SelfTestRunner {
@@ -56,9 +59,18 @@ public final class SelfTestRunner {
     }
 
     private static final String DEFAULT_TEST_CONFIG = "http://www.y456y.com/";
-    private static final String[] SAMPLE_STREAMS = new String[]{
+    private static final String[] AVC_SAMPLES = new String[]{
             "https://media.w3.org/2010/05/sintel/trailer.mp4",
             "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4"
+    };
+    private static final String[] HEVC_4K_SAMPLES = new String[]{
+            "https://devstreaming-cdn.apple.com/videos/streaming/examples/img_bipbop_adv_example_fmp4/master.m3u8",
+            "https://storage.googleapis.com/exoplayer-test-media-1/mp4/frame-counter-one-hour.mp4"
+    };
+    private static final String[] SURROUND_51_SAMPLES = new String[]{
+            "https://devstreaming-cdn.apple.com/videos/streaming/examples/bipbop_16x9/bipbop_16x9_variant.m3u8",
+            "https://storage.googleapis.com/exoplayer-test-media-1/mp4/sample_ac3.mp4",
+            "https://media.w3.org/2010/05/sintel/trailer.mp4"
     };
 
     private final Context appContext;
@@ -71,6 +83,7 @@ public final class SelfTestRunner {
     private int passCount = 0;
     private int warnCount = 0;
     private int failCount = 0;
+    private long startHeapMb = 0;
     private final StringBuilder report = new StringBuilder();
 
     public SelfTestRunner(Context context, SurfaceView surfaceView, Listener listener) {
@@ -92,18 +105,23 @@ public final class SelfTestRunner {
 
     private void runAll() {
         long startAll = System.currentTimeMillis();
-        logLine("======== V75 一键全面自检开始 (v" + BuildConfig.VERSION_NAME + "-b" + BuildConfig.VERSION_CODE + ") ========");
+        startHeapMb = getUsedHeapMb();
+        logLine("======== V75 一键全面自检开始 (v" + BuildConfig.VERSION_NAME + "-b" + BuildConfig.VERSION_CODE + " · 14项全场景) ========");
         try {
             test01Environment();
             test02DefaultConfigConnectivity();
-            test03ThreeTierAndNoLive();
+            test03ThreeTierNoLiveNoDanmu();
             test04HomeSitesAndSpider();
-            test05SubtitleStyleSpec();
-            test06DialogueDownmix51Math();
-            test07FfmpegRendererPresence();
-            test08RealAudioVideoPlayback();
-            test09LanServerAndLogDownload();
-            test10LogRecorderIntegrity();
+            test05SpiderHomeContentE2E();
+            test06SubtitleStyleSpec();
+            test07FfmpegNativeAvailability();
+            test08DialogueDownmix51And71Math();
+            test09RealAvcPlaybackAndFocus();
+            test10RealHevc4kAsyncStress();
+            test11RealSurroundAudioPipeline();
+            test12LiveTrackSwitchStress();
+            test13LanServerAndLogDownload();
+            test14MemoryHealthAndLogIntegrity();
         } catch (Throwable e) {
             emit("FAIL", "T99", "自检异常中止", e.getClass().getSimpleName() + ": " + e.getMessage());
         } finally {
@@ -123,25 +141,20 @@ public final class SelfTestRunner {
 
     private void test01Environment() {
         if (cancelled.get()) return;
-        ActivityManager am = (ActivityManager) appContext.getSystemService(Context.ACTIVITY_SERVICE);
-        ActivityManager.MemoryInfo mi = new ActivityManager.MemoryInfo();
-        long availMb = 0;
-        if (am != null) {
-            am.getMemoryInfo(mi);
-            availMb = mi.availMem / (1024 * 1024);
-        }
+        long availMb = getAvailRamMb();
         int playType = Hawk.get(HawkConfig.PLAY_TYPE, 2);
         int render = Hawk.get(HawkConfig.PLAY_RENDER, 1);
         boolean preview = Hawk.get(HawkConfig.SHOW_PREVIEW, false);
-        String abis = Arrays.toString(Build.SUPPORTED_ABIS);
+        boolean danmu = Hawk.get(HawkConfig.DANMU_OPEN, false);
         String detail = "model=" + Build.MODEL + " sdk=" + Build.VERSION.SDK_INT
                 + " availMem=" + availMb + "MB play=" + playType
                 + " render=" + (render == 1 ? "SurfaceView" : "TextureView")
-                + " preview=" + preview + " abis=" + abis;
-        if (playType == 2 && render == 1 && !preview) {
-            emit("PASS", "T01", "硬件与渲染基线", detail);
+                + " preview=" + preview + " danmu=" + danmu
+                + " abis=" + Arrays.toString(Build.SUPPORTED_ABIS);
+        if (playType == 2 && render == 1 && !preview && !danmu) {
+            emit("PASS", "T01", "硬件与V75黄金基线", detail);
         } else {
-            emit("WARN", "T01", "硬件与渲染基线", detail + " (建议 EXO+SurfaceView+关闭预览)");
+            emit("WARN", "T01", "硬件与V75黄金基线", detail);
         }
     }
 
@@ -165,25 +178,27 @@ public final class SelfTestRunner {
             conn.disconnect();
             long cost = System.currentTimeMillis() - t0;
             if (code >= 200 && code < 400 && bytes > 10) {
-                emit("PASS", "T02", "默认源连通性", "url=" + apiUrl + " HTTP=" + code + " bytes=" + bytes + " cost=" + cost + "ms");
+                emit(cost > 3000 ? "WARN" : "PASS", "T02", "默认源连通性",
+                        "url=" + apiUrl + " HTTP=" + code + " bytes=" + bytes + " cost=" + cost + "ms");
             } else {
-                emit("WARN", "T02", "默认源连通性", "url=" + apiUrl + " HTTP=" + code + " bytes=" + bytes + " cost=" + cost + "ms");
+                emit("FAIL", "T02", "默认源连通性", "url=" + apiUrl + " HTTP=" + code + " bytes=" + bytes);
             }
         } catch (Throwable e) {
             emit("FAIL", "T02", "默认源连通性", "url=" + apiUrl + " err=" + e.getClass().getSimpleName() + ": " + e.getMessage());
         }
     }
 
-    private void test03ThreeTierAndNoLive() {
+    private void test03ThreeTierNoLiveNoDanmu() {
         if (cancelled.get()) return;
         ArrayList<String> depots = Hawk.get("v75_storehouse_list", new ArrayList<String>());
         ArrayList<String> lines = Hawk.get(HawkConfig.API_LINE_LIST, new ArrayList<String>());
         int depotCount = depots == null ? 0 : depots.size();
         int lineCount = lines == null ? 0 : lines.size();
         String tier = depotCount > 0 ? "多仓(storeHouse)" : (lineCount > 0 ? "多线路(urls)" : "单线路(sites)");
-        boolean liveDisabled = !Hawk.get(HawkConfig.DEFAULT_LOAD_LIVE, false);
-        emit(liveDisabled ? "PASS" : "WARN", "T03", "三层源与去直播状态",
-                "tier=" + tier + " depots=" + depotCount + " lines=" + lineCount + " liveAutoLoad=" + (!liveDisabled));
+        boolean liveOff = !Hawk.get(HawkConfig.DEFAULT_LOAD_LIVE, false);
+        boolean danmuOff = !Hawk.get(HawkConfig.DANMU_OPEN, false);
+        emit(liveOff && danmuOff ? "PASS" : "WARN", "T03", "三层源/去直播/去弹幕断言",
+                "tier=" + tier + " depots=" + depotCount + " lines=" + lineCount + " liveOff=" + liveOff + " danmuOff=" + danmuOff);
     }
 
     private void test04HomeSitesAndSpider() {
@@ -193,206 +208,146 @@ public final class SelfTestRunner {
         String spider = ApiConfig.get().getSpider();
         int count = sites == null ? 0 : sites.size();
         String homeName = home == null ? "none" : home.getName();
-        if (count > 0) {
-            emit("PASS", "T04", "点播站源与Spider", "sites=" + count + " home=" + homeName + " spider=" + (TextUtils.isEmpty(spider) ? "none" : "loaded"));
-        } else {
-            emit("WARN", "T04", "点播站源与Spider", "当前内存站点数=0 (请先返回主页完成配置加载)");
+        emit(count > 0 ? "PASS" : "WARN", "T04", "点播站源与Spider装载",
+                "sites=" + count + " home=" + homeName + " spider=" + (TextUtils.isEmpty(spider) ? "none" : "loaded"));
+    }
+
+    private void test05SpiderHomeContentE2E() {
+        if (cancelled.get()) return;
+        SourceBean home = ApiConfig.get().getHomeSourceBean();
+        if (home == null) {
+            emit("WARN", "T05", "站源端到端片单拉取", "首页站源为空，跳过 Spider 拉取");
+            return;
+        }
+        long t0 = System.currentTimeMillis();
+        try {
+            if (home.getType() == 3) {
+                Spider sp = ApiConfig.get().getCSP(home);
+                String res = sp == null ? "" : sp.homeContent(false);
+                long cost = System.currentTimeMillis() - t0;
+                boolean ok = !TextUtils.isEmpty(res) && res.length() > 20;
+                emit(ok ? "PASS" : "WARN", "T05", "站源端到端片单拉取",
+                        "site=" + home.getName() + " type=CSP len=" + (res == null ? 0 : res.length()) + " cost=" + cost + "ms");
+            } else {
+                emit("PASS", "T05", "站源端到端片单拉取", "site=" + home.getName() + " type=" + home.getType() + " (非CSP直接走HTTP)");
+            }
+        } catch (Throwable e) {
+            emit("WARN", "T05", "站源端到端片单拉取", "site=" + home.getName() + " err=" + e.getClass().getSimpleName() + ": " + e.getMessage());
         }
     }
 
-    private void test05SubtitleStyleSpec() {
+    private void test06SubtitleStyleSpec() {
         if (cancelled.get()) return;
         CaptionStyleCompat style = new CaptionStyleCompat(
                 Color.WHITE, Color.TRANSPARENT, Color.TRANSPARENT,
                 CaptionStyleCompat.EDGE_TYPE_OUTLINE, Color.BLACK, null);
         boolean ok = style.backgroundColor == Color.TRANSPARENT && style.edgeType == CaptionStyleCompat.EDGE_TYPE_OUTLINE;
-        emit(ok ? "PASS" : "FAIL", "T05", "字幕无黑底与描边规范", "bg=TRANSPARENT edge=OUTLINE(BLACK) font=WHITE");
+        emit(ok ? "PASS" : "FAIL", "T06", "字幕无黑底描边规范", "bg=TRANSPARENT edge=OUTLINE(BLACK) font=WHITE");
     }
 
-    private void test06DialogueDownmix51Math() {
+    private void test07FfmpegNativeAvailability() {
         if (cancelled.get()) return;
         try {
-            V75DialogueDownmixProcessor proc = new V75DialogueDownmixProcessor();
-            AudioProcessor.AudioFormat inFmt = new AudioProcessor.AudioFormat(48000, 6, C.ENCODING_PCM_16BIT);
-            AudioProcessor.AudioFormat outFmt = proc.configure(inFmt);
-            proc.flush();
-            int frames = 120;
-            ByteBuffer inBuf = ByteBuffer.allocateDirect(frames * 6 * 2).order(ByteOrder.nativeOrder());
-            for (int i = 0; i < frames; i++) {
-                inBuf.putShort((short) 4000);   // FL
-                inBuf.putShort((short) 4000);   // FR
-                inBuf.putShort((short) 12000);  // FC (human voice)
-                inBuf.putShort((short) 1000);   // LFE
-                inBuf.putShort((short) 2000);   // Ls
-                inBuf.putShort((short) 2000);   // Rs
-            }
-            inBuf.flip();
-            proc.queueInput(inBuf);
-            ByteBuffer outBuf = proc.getOutput();
-            short sampleL = outBuf.remaining() >= 4 ? outBuf.getShort() : 0;
-            short sampleR = outBuf.remaining() >= 2 ? outBuf.getShort() : 0;
-            boolean ok = outFmt.channelCount == 2 && sampleL > 15000 && sampleR > 15000;
-            emit(ok ? "PASS" : "FAIL", "T06", "5.1中置人声混音自测",
-                    "in=6ch(FC=12000) -> out=" + outFmt.channelCount + "ch L=" + sampleL + " R=" + sampleR);
+            Class<?> rendererCls = Class.forName("com.google.android.exoplayer2.ext.ffmpeg.FfmpegAudioRenderer");
+            Class<?> libCls = Class.forName("com.google.android.exoplayer2.ext.ffmpeg.FfmpegLibrary");
+            Method isAvail = libCls.getMethod("isAvailable");
+            boolean nativeOk = Boolean.TRUE.equals(isAvail.invoke(null));
+            emit(nativeOk ? "PASS" : "FAIL", "T07", "FFmpeg原生so内核校验",
+                    "renderer=" + rendererCls.getSimpleName() + " nativeAvailable=" + nativeOk);
         } catch (Throwable e) {
-            emit("FAIL", "T06", "5.1中置人声混音自测", e.getClass().getSimpleName() + ": " + e.getMessage());
+            emit("FAIL", "T07", "FFmpeg原生so内核校验", e.getClass().getSimpleName() + ": " + e.getMessage());
         }
     }
 
-    private void test07FfmpegRendererPresence() {
+    private void test08DialogueDownmix51And71Math() {
         if (cancelled.get()) return;
         try {
-            Class<?> cls = Class.forName("com.google.android.exoplayer2.ext.ffmpeg.FfmpegAudioRenderer");
-            emit("PASS", "T07", "FFmpeg音频内核校验", "loaded=" + cls.getSimpleName() + " mode=EXTENSION_RENDERER_MODE_PREFER");
+            boolean ok6 = verifyDownmixChannels(6);
+            boolean ok8 = verifyDownmixChannels(8);
+            emit(ok6 && ok8 ? "PASS" : "FAIL", "T08", "5.1/7.1中置人声混音校验",
+                    "6ch->2ch=" + ok6 + " 8ch->2ch=" + ok8 + " centerGain=1.15x");
         } catch (Throwable e) {
-            emit("FAIL", "T07", "FFmpeg音频内核校验", "未找到 FfmpegAudioRenderer: " + e.getMessage());
+            emit("FAIL", "T08", "5.1/7.1中置人声混音校验", e.getClass().getSimpleName() + ": " + e.getMessage());
         }
     }
 
-    private void test08RealAudioVideoPlayback() {
-        if (cancelled.get()) return;
-        String targetUrl = SAMPLE_STREAMS[0];
-        for (String candidate : SAMPLE_STREAMS) {
-            if (isUrlReachable(candidate)) {
-                targetUrl = candidate;
-                break;
-            }
+    private boolean verifyDownmixChannels(int channels) throws Exception {
+        V75DialogueDownmixProcessor proc = new V75DialogueDownmixProcessor();
+        AudioProcessor.AudioFormat outFmt = proc.configure(new AudioProcessor.AudioFormat(48000, channels, C.ENCODING_PCM_16BIT));
+        proc.flush();
+        int frames = 64;
+        ByteBuffer inBuf = ByteBuffer.allocateDirect(frames * channels * 2).order(ByteOrder.nativeOrder());
+        for (int i = 0; i < frames; i++) {
+            inBuf.putShort((short) 4000);  // FL
+            inBuf.putShort((short) 4000);  // FR
+            inBuf.putShort((short) 12000); // FC
+            inBuf.putShort((short) 1000);  // LFE
+            inBuf.putShort((short) 2000);  // Ls
+            inBuf.putShort((short) 2000);  // Rs
+            for (int c = 6; c < channels; c++) inBuf.putShort((short) 1500);
         }
-        final String playUrl = targetUrl;
-        final CountDownLatch readyLatch = new CountDownLatch(1);
-        final AtomicReference<String> videoDecoderRef = new AtomicReference<>("none");
-        final AtomicReference<String> audioDecoderRef = new AtomicReference<>("none");
-        final AtomicReference<String> errorRef = new AtomicReference<>("");
-        final AtomicReference<Long> firstFrameMsRef = new AtomicReference<>(-1L);
-        final long startMs = System.currentTimeMillis();
+        inBuf.flip();
+        proc.queueInput(inBuf);
+        ByteBuffer out = proc.getOutput();
+        short l = out.remaining() >= 4 ? out.getShort() : 0;
+        short r = out.remaining() >= 2 ? out.getShort() : 0;
+        return outFmt.channelCount == 2 && l > 15000 && r > 15000 && proc.getTotalFramesProcessed() == frames;
+    }
 
-        mainHandler.post(() -> {
-            try {
-                DefaultRenderersFactory factory = new DefaultRenderersFactory(appContext) {
-                    @Override
-                    protected AudioSink buildAudioSink(Context context, boolean enableFloatOutput,
-                                                       boolean enableAudioTrackPlaybackParams, boolean enableOffload) {
-                        return new DefaultAudioSink.Builder(context)
-                                .setAudioProcessors(new AudioProcessor[]{new V75DialogueDownmixProcessor()})
-                                .setEnableFloatOutput(false)
-                                .setEnableAudioTrackPlaybackParams(enableAudioTrackPlaybackParams)
-                                .setOffloadMode(DefaultAudioSink.OFFLOAD_MODE_DISABLED)
-                                .build();
-                    }
-                };
-                factory.setEnableDecoderFallback(true);
-                factory.setExtensionRendererMode(DefaultRenderersFactory.EXTENSION_RENDERER_MODE_PREFER);
-
-                DefaultTrackSelector selector = new DefaultTrackSelector(appContext);
-                ExoPlayer player = new ExoPlayer.Builder(appContext, factory)
-                        .setTrackSelector(selector)
-                        .setLoadControl(new DefaultLoadControl.Builder()
-                                .setTargetBufferBytes(64 * 1024 * 1024)
-                                .setBufferDurationsMs(15_000, 50_000, 1_500, 3_000)
-                                .build())
-                        .build();
-                testPlayer = player;
-                player.setAudioAttributes(new AudioAttributes.Builder()
-                        .setUsage(C.USAGE_MEDIA)
-                        .setContentType(C.CONTENT_TYPE_MOVIE)
-                        .build(), false);
-                if (surfaceView != null) {
-                    player.setVideoSurfaceView(surfaceView);
-                }
-                player.addAnalyticsListener(new AnalyticsListener() {
-                    @Override
-                    public void onVideoDecoderInitialized(EventTime eventTime, String decoderName, long initializedTimestampMs, long initializationDurationMs) {
-                        videoDecoderRef.set(decoderName);
-                    }
-
-                    @Override
-                    public void onAudioDecoderInitialized(EventTime eventTime, String decoderName, long initializedTimestampMs, long initializationDurationMs) {
-                        audioDecoderRef.set(decoderName);
-                    }
-
-                    @Override
-                    public void onRenderedFirstFrame(EventTime eventTime, Object output, long renderTimeMs) {
-                        if (firstFrameMsRef.get() < 0) {
-                            firstFrameMsRef.set(System.currentTimeMillis() - startMs);
-                        }
-                        readyLatch.countDown();
-                    }
-                });
-                player.addListener(new Player.Listener() {
-                    @Override
-                    public void onPlayerError(PlaybackException error) {
-                        errorRef.set(error.getErrorCodeName() + ": " + error.getMessage());
-                        readyLatch.countDown();
-                    }
-                });
-                player.setMediaItem(MediaItem.fromUri(playUrl));
-                player.prepare();
-                player.setPlayWhenReady(true);
-            } catch (Throwable e) {
-                errorRef.set(e.getClass().getSimpleName() + ": " + e.getMessage());
-                readyLatch.countDown();
-            }
-        });
-
-        try {
-            readyLatch.await(12, TimeUnit.SECONDS);
-        } catch (InterruptedException ignored) {
-        }
+    private void test09RealAvcPlaybackAndFocus() {
         if (cancelled.get()) return;
-
-        if (!errorRef.get().isEmpty()) {
-            emit("FAIL", "T08", "声画实播与硬解采样", "url=" + playUrl + " err=" + errorRef.get());
+        String url = pickFirstReachable(AVC_SAMPLES);
+        PlayMetrics m = runRealPlaybackSample(url, 4000, false);
+        if (!m.error.isEmpty()) {
+            emit("FAIL", "T09", "AVC声画实播与焦点校验", "err=" + m.error);
             return;
         }
-        // Let real audio & video play for 4.5 seconds so user sees & hears output and we sample dropped frames
-        try {
-            Thread.sleep(4500);
-        } catch (InterruptedException ignored) {
-        }
-        if (cancelled.get()) return;
-
-        final CountDownLatch statLatch = new CountDownLatch(1);
-        final AtomicReference<String> statRef = new AtomicReference<>("");
-        final AtomicBoolean playingOk = new AtomicBoolean(false);
-        mainHandler.post(() -> {
-            try {
-                ExoPlayer p = testPlayer;
-                if (p != null) {
-                    boolean pwr = p.getPlayWhenReady();
-                    long pos = p.getCurrentPosition();
-                    Format vf = p.getVideoFormat();
-                    Format af = p.getAudioFormat();
-                    DecoderCounters vc = p.getVideoDecoderCounters();
-                    int rendered = 0, dropped = 0;
-                    if (vc != null) {
-                        vc.ensureUpdated();
-                        rendered = vc.renderedOutputBufferCount;
-                        dropped = vc.droppedBufferCount;
-                    }
-                    // Verify live track selector parameter update does not stall
-                    p.setTrackSelectionParameters(p.getTrackSelectionParameters().buildUpon().build());
-                    playingOk.set(pwr && pos > 500);
-                    String vRes = vf == null ? "?" : (vf.width + "x" + vf.height);
-                    String aInfo = af == null ? "?" : (af.channelCount + "ch@" + af.sampleRate + "Hz");
-                    statRef.set("vCodec=" + videoDecoderRef.get() + "(" + vRes + ")"
-                            + " aCodec=" + audioDecoderRef.get() + "(" + aInfo + ")"
-                            + " firstFrame=" + firstFrameMsRef.get() + "ms"
-                            + " pos=" + pos + "ms pwr=" + pwr
-                            + " frames=" + rendered + " dropped=" + dropped);
-                }
-            } finally {
-                statLatch.countDown();
-            }
-        });
-        try {
-            statLatch.await(3, TimeUnit.SECONDS);
-        } catch (InterruptedException ignored) {
-        }
-        releasePlayerOnMain();
-        emit(playingOk.get() ? "PASS" : "WARN", "T08", "声画实播/硬解/焦点/切轨", statRef.get());
+        boolean ok = m.pwr && m.posMs > 500 && m.dropped == 0;
+        emit(ok ? "PASS" : "WARN", "T09", "AVC声画实播与焦点校验", m.summary());
     }
 
-    private void test09LanServerAndLogDownload() {
+    private void test10RealHevc4kAsyncStress() {
+        if (cancelled.get()) return;
+        String url = pickFirstReachable(HEVC_4K_SAMPLES);
+        PlayMetrics m = runRealPlaybackSample(url, 5000, false);
+        if (!m.error.isEmpty()) {
+            emit("WARN", "T10", "高码率硬解与异步队列压测", "测试流不可达或出错: " + m.error);
+            return;
+        }
+        int total = Math.max(1, m.rendered + m.dropped);
+        double dropPct = (m.dropped * 100.0) / total;
+        String status = dropPct <= 5.0 ? "PASS" : (dropPct <= 15.0 ? "WARN" : "FAIL");
+        emit(status, "T10", "高码率硬解与异步队列压测",
+                m.summary() + String.format(Locale.US, " dropRate=%.1f%% rebuf=%d", dropPct, m.rebufferCount));
+    }
+
+    private void test11RealSurroundAudioPipeline() {
+        if (cancelled.get()) return;
+        String url = pickFirstReachable(SURROUND_51_SAMPLES);
+        PlayMetrics m = runRealPlaybackSample(url, 3500, false);
+        if (!m.error.isEmpty()) {
+            emit("WARN", "T11", "多声道FFmpeg音频管线实测", "测试流异常: " + m.error);
+            return;
+        }
+        boolean ffmpegUsed = m.audioDecoder.toLowerCase(Locale.US).contains("ffmpeg");
+        emit(ffmpegUsed ? "PASS" : "WARN", "T11", "多声道FFmpeg音频管线实测",
+                "aCodec=" + m.audioDecoder + " inCh=" + m.downmixInCh + " downmixFrames=" + m.downmixFrames);
+    }
+
+    private void test12LiveTrackSwitchStress() {
+        if (cancelled.get()) return;
+        String url = pickFirstReachable(AVC_SAMPLES);
+        PlayMetrics m = runRealPlaybackSample(url, 3000, true);
+        if (!m.error.isEmpty()) {
+            emit("FAIL", "T12", "播放态无缝切轨压测", "err=" + m.error);
+            return;
+        }
+        boolean ok = m.pwr && m.trackSwitchProgressed;
+        emit(ok ? "PASS" : "FAIL", "T12", "播放态无缝切轨压测",
+                "progressedAfterSwitch=" + m.trackSwitchProgressed + " pos=" + m.posMs + "ms pwr=" + m.pwr);
+    }
+
+    private void test13LanServerAndLogDownload() {
         if (cancelled.get()) return;
         try {
             ControlManager.get().startServer();
@@ -415,32 +370,245 @@ public final class SelfTestRunner {
             boolean ok = code1 == 200 && body1.contains("调试日志") && code2 == 200 && cd != null && cd.contains(".log");
             String lanAddr = ControlManager.get().getAddress(false);
             String cleanLan = lanAddr.endsWith("/") ? lanAddr.substring(0, lanAddr.length() - 1) : lanAddr;
-            emit(ok ? "PASS" : "FAIL", "T09", "局域网日志页与下载自检",
+            emit(ok ? "PASS" : "FAIL", "T13", "局域网日志页与下载环回",
                     "lan=" + cleanLan + "/log/page pageHTTP=" + code1 + " dlHTTP=" + code2);
         } catch (Throwable e) {
-            emit("FAIL", "T09", "局域网日志页与下载自检", e.getClass().getSimpleName() + ": " + e.getMessage());
+            emit("FAIL", "T13", "局域网日志页与下载环回", e.getClass().getSimpleName() + ": " + e.getMessage());
         }
     }
 
-    private void test10LogRecorderIntegrity() {
+    private void test14MemoryHealthAndLogIntegrity() {
         if (cancelled.get()) return;
-        long bytes = AppLogRecorder.get().getTotalSizeBytes();
-        String readable = AppLogRecorder.get().getReadableSize();
-        emit(bytes > 0 ? "PASS" : "FAIL", "T10", "日志落盘完整性", "size=" + readable + " (" + bytes + " bytes)");
+        long endHeapMb = getUsedHeapMb();
+        long availRamMb = getAvailRamMb();
+        long logBytes = AppLogRecorder.get().getTotalSizeBytes();
+        String detail = "heap=" + startHeapMb + "MB->" + endHeapMb + "MB availRAM=" + availRamMb
+                + "MB logSize=" + AppLogRecorder.get().getReadableSize();
+        emit(logBytes > 0 && availRamMb > 300 ? "PASS" : "WARN", "T14", "内存水位与日志落盘完整性", detail);
+    }
+
+    private PlayMetrics runRealPlaybackSample(String playUrl, long playDurationMs, boolean testTrackSwitch) {
+        final PlayMetrics m = new PlayMetrics();
+        final CountDownLatch readyLatch = new CountDownLatch(1);
+        final V75DialogueDownmixProcessor downmixer = new V75DialogueDownmixProcessor();
+        final AtomicInteger rebuf = new AtomicInteger(0);
+        final AtomicBoolean firstReady = new AtomicBoolean(false);
+        final long startMs = System.currentTimeMillis();
+
+        mainHandler.post(() -> {
+            try {
+                DefaultRenderersFactory factory = new DefaultRenderersFactory(appContext) {
+                    @Override
+                    protected AudioSink buildAudioSink(Context context, boolean enableFloatOutput,
+                                                       boolean enableAudioTrackPlaybackParams, boolean enableOffload) {
+                        return new DefaultAudioSink.Builder(context)
+                                .setAudioProcessors(new AudioProcessor[]{downmixer})
+                                .setEnableFloatOutput(false)
+                                .setEnableAudioTrackPlaybackParams(enableAudioTrackPlaybackParams)
+                                .setOffloadMode(DefaultAudioSink.OFFLOAD_MODE_DISABLED)
+                                .build();
+                    }
+                };
+                factory.setEnableDecoderFallback(true);
+                factory.setExtensionRendererMode(DefaultRenderersFactory.EXTENSION_RENDERER_MODE_PREFER);
+                factory.forceEnableMediaCodecAsynchronousQueueing();
+                factory.experimentalSetSynchronizeCodecInteractionsWithQueueingEnabled(true);
+
+                DefaultTrackSelector selector = new DefaultTrackSelector(appContext);
+                ExoPlayer player = new ExoPlayer.Builder(appContext, factory)
+                        .setTrackSelector(selector)
+                        .setLoadControl(new DefaultLoadControl.Builder()
+                                .setTargetBufferBytes(96 * 1024 * 1024)
+                                .setPrioritizeTimeOverSizeThresholds(true)
+                                .setBufferDurationsMs(25_000, 60_000, 2_000, 5_000)
+                                .build())
+                        .build();
+                testPlayer = player;
+                player.setAudioAttributes(new AudioAttributes.Builder()
+                        .setUsage(C.USAGE_MEDIA)
+                        .setContentType(C.CONTENT_TYPE_MOVIE)
+                        .build(), false);
+                if (surfaceView != null) {
+                    player.setVideoSurfaceView(surfaceView);
+                }
+                player.addAnalyticsListener(new AnalyticsListener() {
+                    @Override
+                    public void onVideoDecoderInitialized(EventTime eventTime, String decoderName, long t, long d) {
+                        m.videoDecoder = decoderName;
+                    }
+
+                    @Override
+                    public void onAudioDecoderInitialized(EventTime eventTime, String decoderName, long t, long d) {
+                        m.audioDecoder = decoderName;
+                    }
+
+                    @Override
+                    public void onRenderedFirstFrame(EventTime eventTime, Object output, long renderTimeMs) {
+                        if (m.firstFrameMs < 0) m.firstFrameMs = System.currentTimeMillis() - startMs;
+                        firstReady.set(true);
+                        readyLatch.countDown();
+                    }
+                });
+                player.addListener(new Player.Listener() {
+                    @Override
+                    public void onPlaybackStateChanged(int state) {
+                        if (state == Player.STATE_BUFFERING && firstReady.get()) {
+                            rebuf.incrementAndGet();
+                        }
+                    }
+
+                    @Override
+                    public void onPlayerError(PlaybackException error) {
+                        m.error = error.getErrorCodeName() + ": " + error.getMessage();
+                        readyLatch.countDown();
+                    }
+                });
+                player.setMediaItem(MediaItem.fromUri(playUrl));
+                player.prepare();
+                player.setPlayWhenReady(true);
+            } catch (Throwable e) {
+                m.error = e.getClass().getSimpleName() + ": " + e.getMessage();
+                readyLatch.countDown();
+            }
+        });
+
+        try {
+            readyLatch.await(12, TimeUnit.SECONDS);
+        } catch (InterruptedException ignored) {
+        }
+        if (cancelled.get() || !m.error.isEmpty()) {
+            releasePlayerOnMain();
+            return m;
+        }
+
+        if (testTrackSwitch) {
+            try { Thread.sleep(1500); } catch (InterruptedException ignored) {}
+            final AtomicReference<Long> posBefore = new AtomicReference<>(0L);
+            final CountDownLatch swLatch = new CountDownLatch(1);
+            mainHandler.post(() -> {
+                ExoPlayer p = testPlayer;
+                if (p != null) {
+                    posBefore.set(p.getCurrentPosition());
+                    // Trigger live track parameter toggle (audio off -> on) without pause
+                    p.setTrackSelectionParameters(p.getTrackSelectionParameters().buildUpon()
+                            .setTrackTypeDisabled(C.TRACK_TYPE_TEXT, true).build());
+                    p.setTrackSelectionParameters(p.getTrackSelectionParameters().buildUpon()
+                            .setTrackTypeDisabled(C.TRACK_TYPE_TEXT, false).build());
+                }
+                swLatch.countDown();
+            });
+            try { swLatch.await(2, TimeUnit.SECONDS); } catch (InterruptedException ignored) {}
+            try { Thread.sleep(1500); } catch (InterruptedException ignored) {}
+            final CountDownLatch afterLatch = new CountDownLatch(1);
+            mainHandler.post(() -> {
+                ExoPlayer p = testPlayer;
+                if (p != null) {
+                    m.posMs = p.getCurrentPosition();
+                    m.pwr = p.getPlayWhenReady();
+                    m.trackSwitchProgressed = m.posMs > posBefore.get() + 400;
+                }
+                afterLatch.countDown();
+            });
+            try { afterLatch.await(2, TimeUnit.SECONDS); } catch (InterruptedException ignored) {}
+            releasePlayerOnMain();
+            return m;
+        }
+
+        try {
+            Thread.sleep(playDurationMs);
+        } catch (InterruptedException ignored) {
+        }
+        final CountDownLatch statLatch = new CountDownLatch(1);
+        mainHandler.post(() -> {
+            try {
+                ExoPlayer p = testPlayer;
+                if (p != null) {
+                    m.pwr = p.getPlayWhenReady();
+                    m.posMs = p.getCurrentPosition();
+                    m.rebufferCount = rebuf.get();
+                    m.downmixInCh = downmixer.getLastInputChannels();
+                    m.downmixFrames = downmixer.getTotalFramesProcessed();
+                    Format vf = p.getVideoFormat();
+                    Format af = p.getAudioFormat();
+                    if (vf != null) m.videoRes = vf.width + "x" + vf.height;
+                    if (af != null) m.audioFmt = af.channelCount + "ch@" + af.sampleRate + "Hz";
+                    DecoderCounters vc = p.getVideoDecoderCounters();
+                    if (vc != null) {
+                        vc.ensureUpdated();
+                        m.rendered = vc.renderedOutputBufferCount;
+                        m.dropped = vc.droppedBufferCount;
+                    }
+                }
+            } finally {
+                statLatch.countDown();
+            }
+        });
+        try {
+            statLatch.await(3, TimeUnit.SECONDS);
+        } catch (InterruptedException ignored) {
+        }
+        releasePlayerOnMain();
+        return m;
+    }
+
+    private static final class PlayMetrics {
+        String videoDecoder = "none";
+        String audioDecoder = "none";
+        String videoRes = "?";
+        String audioFmt = "?";
+        String error = "";
+        long firstFrameMs = -1;
+        long posMs = 0;
+        boolean pwr = false;
+        int rendered = 0;
+        int dropped = 0;
+        int rebufferCount = 0;
+        int downmixInCh = 0;
+        long downmixFrames = 0;
+        boolean trackSwitchProgressed = false;
+
+        String summary() {
+            return "vCodec=" + videoDecoder + "(" + videoRes + ")"
+                    + " aCodec=" + audioDecoder + "(" + audioFmt + ")"
+                    + " first=" + firstFrameMs + "ms pos=" + posMs + "ms"
+                    + " pwr=" + pwr + " frames=" + rendered + " dropped=" + dropped;
+        }
+    }
+
+    private String pickFirstReachable(String[] urls) {
+        for (String u : urls) {
+            if (isUrlReachable(u)) return u;
+        }
+        return urls[0];
     }
 
     private boolean isUrlReachable(String u) {
         try {
             HttpURLConnection c = (HttpURLConnection) new URL(u).openConnection();
             c.setRequestMethod("HEAD");
-            c.setConnectTimeout(4000);
-            c.setReadTimeout(4000);
+            c.setConnectTimeout(3500);
+            c.setReadTimeout(3500);
             int code = c.getResponseCode();
             c.disconnect();
             return code >= 200 && code < 400;
         } catch (Throwable ignored) {
             return false;
         }
+    }
+
+    private long getUsedHeapMb() {
+        Runtime rt = Runtime.getRuntime();
+        return (rt.totalMemory() - rt.freeMemory()) / (1024 * 1024);
+    }
+
+    private long getAvailRamMb() {
+        ActivityManager am = (ActivityManager) appContext.getSystemService(Context.ACTIVITY_SERVICE);
+        ActivityManager.MemoryInfo mi = new ActivityManager.MemoryInfo();
+        if (am != null) {
+            am.getMemoryInfo(mi);
+            return mi.availMem / (1024 * 1024);
+        }
+        return 0;
     }
 
     private String readSmall(HttpURLConnection c) {

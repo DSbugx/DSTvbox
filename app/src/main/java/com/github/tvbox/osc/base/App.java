@@ -74,10 +74,11 @@ public class App extends MultiDexApplication {
         }
         Hawk.put(HawkConfig.DEBUG_OPEN, false);
         Hawk.put(HawkConfig.PLAYER_IS_LIVE, false);
-        if (!Hawk.get("v75_migrated_v102", false)) {
+        Hawk.put(HawkConfig.DANMU_OPEN, false);
+        if (!Hawk.get("v75_migrated_v105", false)) {
             Hawk.put(HawkConfig.SHOW_PREVIEW, false);
             Hawk.put(HawkConfig.PLAY_RENDER, 1);
-            Hawk.put("v75_migrated_v102", true);
+            Hawk.put("v75_migrated_v105", true);
         }
         if (!Hawk.contains(HawkConfig.PLAY_TYPE)) {
             Hawk.put(HawkConfig.PLAY_TYPE, 2);
