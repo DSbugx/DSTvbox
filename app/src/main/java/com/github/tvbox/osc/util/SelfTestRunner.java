@@ -14,6 +14,8 @@ import com.github.tvbox.osc.BuildConfig;
 import com.github.tvbox.osc.api.ApiConfig;
 import com.github.tvbox.osc.bean.SourceBean;
 import com.github.tvbox.osc.player.V75DialogueDownmixProcessor;
+import com.github.tvbox.osc.player.V75NightAudioEffect;
+import com.github.tvbox.osc.player.V75SmoothGuard;
 import com.github.tvbox.osc.server.ControlManager;
 import com.google.android.exoplayer2.C;
 import com.google.android.exoplayer2.DefaultLoadControl;
@@ -149,7 +151,7 @@ public final class SelfTestRunner {
         String detail = "model=" + Build.MODEL + " sdk=" + Build.VERSION.SDK_INT
                 + " availMem=" + availMb + "MB play=" + playType
                 + " render=" + (render == 1 ? "SurfaceView" : "TextureView")
-                + " preview=" + preview + " danmu=" + danmu
+                + " preview=" + preview + " danmu=" + danmu + " smoothGuard=" + V75SmoothGuard.isEnabled() + " nightDrc=" + V75NightAudioEffect.isEnabled()
                 + " abis=" + Arrays.toString(Build.SUPPORTED_ABIS);
         if (playType == 2 && render == 1 && !preview && !danmu) {
             emit("PASS", "T01", "硬件与V75黄金基线", detail);

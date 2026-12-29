@@ -61,8 +61,19 @@ public class App extends MultiDexApplication {
                 .setSupportSP(false)
                 .setSupportSubunits(Subunits.MM);
         PlayerHelper.init();
-        QuickJSLoader.init();
-        FileUtils.cleanPlayerCache();
+        // V75: offload JS runtime init & cache cleanup off main thread to speed up cold start
+        Thread initBg = new Thread(new Runnable() {
+            @Override
+            public void run() {
+                try {
+                    android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_BACKGROUND);
+                    QuickJSLoader.init();
+                    FileUtils.cleanPlayerCache();
+                } catch (Throwable ignored) {
+                }
+            }
+        }, "v75-bg-init");
+        initBg.start();
     }
 
     private void initParams() {

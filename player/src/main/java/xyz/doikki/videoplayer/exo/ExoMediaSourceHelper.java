@@ -95,6 +95,7 @@ public final class ExoMediaSourceHelper {
                 return new DashMediaSource.Factory(factory).createMediaSource(MediaItem.fromUri(contentUri));
             case C.TYPE_HLS:
                 return new HlsMediaSource.Factory(factory)
+                        .setAllowChunklessPreparation(true)
                         .setExtractorFactory(new ResyncHlsExtractorFactory())
                         .setLoadErrorHandlingPolicy(new HlsErrorHandlingPolicy())  // 切片快速重试并兼容TS同步异常，保留默认回退
                         .createMediaSource(MediaItem.fromUri(contentUri));

@@ -13,6 +13,12 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.os.Message;
 import android.text.TextUtils;
+import android.Manifest;
+import android.content.pm.PackageManager;
+import android.os.Environment;
+import androidx.core.content.ContextCompat;
+import com.github.tvbox.osc.util.AppLogRecorder;
+import com.bumptech.glide.Glide;
 import android.view.KeyEvent;
 import android.view.MotionEvent;
 import android.view.View;
@@ -623,21 +629,90 @@ public class PlayFragment extends BaseLazyFragment {
         subtitleDialog.setLocalFileChooserListener(new SubtitleDialog.LocalFileChooserListener() {
             @Override
             public void openLocalFileChooserDialog() {
-                new ChooserDialog(getActivity())
-                        .withFilter(false, false, "srt", "ass", "scc", "stl", "ttml")
-                        .withStartFile("/storage/emulated/0/Download")
-                        .withChosenListener(new ChooserDialog.Result() {
-                            @Override
-                            public void onChoosePath(String path, File pathFile) {
-                                LOG.i("echo-Local Subtitle Path: " + path);
-                                setSubtitle(path);//设置字幕
-                            }
-                        })
-                        .build()
-                        .show();
+                openLocalSubtitleWithPermissionCheck();
             }
         });
         subtitleDialog.show();
+    }
+
+    private static final int REQ_CODE_SUBTITLE_STORAGE = 20261;
+
+    private boolean hasSubtitleStoragePermission() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) {
+            return true;
+        }
+        if (getActivity() == null) {
+            return false;
+        }
+        return ContextCompat.checkSelfPermission(getActivity(), Manifest.permission.READ_EXTERNAL_STORAGE)
+                == PackageManager.PERMISSION_GRANTED
+                && ContextCompat.checkSelfPermission(getActivity(), Manifest.permission.WRITE_EXTERNAL_STORAGE)
+                == PackageManager.PERMISSION_GRANTED;
+    }
+
+    private void openLocalSubtitleWithPermissionCheck() {
+        if (getActivity() == null || getActivity().isFinishing()) {
+            return;
+        }
+        if (hasSubtitleStoragePermission()) {
+            showLocalSubtitleChooserDialog();
+        } else {
+            AppLogRecorder.get().record("Subtitle", "Requesting READ/WRITE_EXTERNAL_STORAGE for local subtitle chooser");
+            requestPermissions(new String[]{
+                    Manifest.permission.READ_EXTERNAL_STORAGE,
+                    Manifest.permission.WRITE_EXTERNAL_STORAGE
+            }, REQ_CODE_SUBTITLE_STORAGE);
+        }
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions, @NonNull int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode == REQ_CODE_SUBTITLE_STORAGE) {
+            if (hasSubtitleStoragePermission()) {
+                AppLogRecorder.get().record("Subtitle", "Storage permission granted, opening local subtitle chooser");
+                showLocalSubtitleChooserDialog();
+            } else {
+                AppLogRecorder.get().record("Subtitle", "Storage permission denied by user/system");
+                if (mContext != null) {
+                    Toast.makeText(mContext, "需要存储权限才能选择本地字幕，请在电视 设置→应用→影视仓库→权限 中开启存储权限", Toast.LENGTH_LONG).show();
+                }
+            }
+        }
+    }
+
+    private void showLocalSubtitleChooserDialog() {
+        if (getActivity() == null || getActivity().isFinishing()) {
+            return;
+        }
+        String startPath = "/storage/emulated/0/Download";
+        File downloadDir = new File(startPath);
+        if (!downloadDir.exists() || !downloadDir.canRead()) {
+            File extRoot = Environment.getExternalStorageDirectory();
+            if (extRoot != null && extRoot.exists()) {
+                startPath = extRoot.getAbsolutePath();
+            }
+        }
+        try {
+            new ChooserDialog(getActivity())
+                    .withFilter(false, false, "srt", "ass", "ssa", "vtt", "sub", "scc", "stl", "ttml")
+                    .withStartFile(startPath)
+                    .withChosenListener(new ChooserDialog.Result() {
+                        @Override
+                        public void onChoosePath(String path, File pathFile) {
+                            LOG.i("echo-Local Subtitle Path: " + path);
+                            AppLogRecorder.get().record("Subtitle", "Selected local subtitle: " + path);
+                            setSubtitle(path);
+                        }
+                    })
+                    .build()
+                    .show();
+        } catch (Throwable e) {
+            AppLogRecorder.get().record("Subtitle", "ChooserDialog failed: " + e.getClass().getSimpleName() + ": " + e.getMessage());
+            if (mContext != null) {
+                Toast.makeText(mContext, "打开本地字幕目录失败，请确认已开启存储权限", Toast.LENGTH_SHORT).show();
+            }
+        }
     }
 
     @SuppressLint("UseCompatLoadingForColorStateLists")
@@ -1048,6 +1123,12 @@ public class PlayFragment extends BaseLazyFragment {
                         if (!reusePlayer) hideTip();
                         if (!reusePlayer && mVideoView.getMediaPlayer() != null) {
                             mVideoView.release();
+                        }
+                        try {
+                            if (mContext != null) {
+                                Glide.get(mContext.getApplicationContext()).clearMemory();
+                            }
+                        } catch (Throwable ignored) {
                         }
                         mVideoView.setProgressKey(progressKey);
                         if (headers != null) {

@@ -18,6 +18,8 @@ import com.google.android.exoplayer2.PlaybackException;
 import com.google.android.exoplayer2.Player;
 import com.google.android.exoplayer2.Renderer;
 import com.google.android.exoplayer2.RenderersFactory;
+import com.google.android.exoplayer2.mediacodec.MediaCodecSelector;
+import com.google.android.exoplayer2.video.VideoRendererEventListener;
 import com.google.android.exoplayer2.Tracks;
 import com.google.android.exoplayer2.decoder.DecoderCounters;
 import com.google.android.exoplayer2.source.TrackGroup;
@@ -45,6 +47,7 @@ public class ExoPlayer extends ExoMediaPlayer {
     private static final long BUFFERING_TIMEOUT_MS = 15_000;
     private static final long RECOVERY_SUCCESS_PROGRESS_MS = 5_000;
     private static AudioTrackMemory memory;
+    private final V75NightAudioEffect nightAudioEffect = new V75NightAudioEffect();
     private volatile long internalSubtitleDelayUs;
     private OnCuesListener onCuesListener;
     private boolean defaultSubtitleTrackSelected;
@@ -92,6 +95,7 @@ public class ExoPlayer extends ExoMediaPlayer {
                 .setTargetBufferBytes(96 * 1024 * 1024)
                 .setPrioritizeTimeOverSizeThresholds(true)
                 .setBufferDurationsMs(25_000, 60_000, 2_000, 5_000)
+                .setBackBuffer(15_000, false)
                 .build());
         setRenderersFactory(buildRenderersFactory(context));
         LOG.i("echo-exo-low-memory-load-control");
@@ -101,7 +105,9 @@ public class ExoPlayer extends ExoMediaPlayer {
     @Override
     public void initPlayer() {
         super.initPlayer();
+        V75SmoothGuard.applyTrackSelectorParameters(trackSelector);
         if (mInternalPlayer != null) {
+            mInternalPlayer.setWakeMode(C.WAKE_MODE_NETWORK);
             mInternalPlayer.setAudioAttributes(
                     new AudioAttributes.Builder()
                             .setUsage(C.USAGE_MEDIA)
@@ -120,6 +126,7 @@ public class ExoPlayer extends ExoMediaPlayer {
             @Override
             public void onPlaybackStateChanged(int playbackState) {
                 if (playbackState == Player.STATE_READY) {
+                    if (mInternalPlayer != null) nightAudioEffect.attach(mInternalPlayer.getAudioSessionId());
                     defaultSubtitleTrackSelectionClosed = true;
                     vodPlaybackReady = !mInternalPlayer.isCurrentMediaItemLive()
                             && mInternalPlayer.isCurrentMediaItemSeekable() && mInternalPlayer.getDuration() > 0;
@@ -226,6 +233,7 @@ public class ExoPlayer extends ExoMediaPlayer {
     @Override
     public void release() {
         resetBufferingRecovery();
+        nightAudioEffect.release();
         super.release();
         bufferingHandler = null;
     }
@@ -563,6 +571,27 @@ public class ExoPlayer extends ExoMediaPlayer {
         SubtitleOffsetRenderersFactory(Context context, SubtitleDelayProvider subtitleDelayProvider) {
             super(context);
             this.subtitleDelayProvider = subtitleDelayProvider;
+        }
+
+        @Override
+        protected void buildVideoRenderers(
+                Context context,
+                int extensionRendererMode,
+                MediaCodecSelector mediaCodecSelector,
+                boolean enableDecoderFallback,
+                Handler eventHandler,
+                VideoRendererEventListener eventListener,
+                long allowedVideoJoiningTimeMs,
+                ArrayList<Renderer> out) {
+            out.add(new V75MediaCodecVideoRenderer(
+                    context,
+                    getCodecAdapterFactory(),
+                    mediaCodecSelector,
+                    allowedVideoJoiningTimeMs,
+                    enableDecoderFallback,
+                    eventHandler,
+                    eventListener,
+                    MAX_DROPPED_VIDEO_FRAME_COUNT_TO_NOTIFY));
         }
 
         @Override

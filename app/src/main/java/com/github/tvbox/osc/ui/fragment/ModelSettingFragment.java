@@ -17,6 +17,8 @@ import android.view.Gravity;
 import android.widget.ImageView;
 import com.github.tvbox.osc.server.ControlManager;
 import com.github.tvbox.osc.ui.tv.QRCodeGen;
+import com.github.tvbox.osc.player.V75NightAudioEffect;
+import com.github.tvbox.osc.player.V75SmoothGuard;
 import com.github.tvbox.osc.util.AppLogRecorder;
 import android.widget.LinearLayout;
 import android.widget.TextView;
@@ -314,6 +316,41 @@ public class ModelSettingFragment extends BaseLazyFragment {
             });
         }
 
+        final TextView tvSmoothGuard = findViewById(R.id.tvSmoothGuard);
+        if (tvSmoothGuard != null) {
+            tvSmoothGuard.setText(V75SmoothGuard.isEnabled() ? "开启" : "关闭");
+        }
+        View llSmoothGuard = findViewById(R.id.llSmoothGuard);
+        if (llSmoothGuard != null) {
+            llSmoothGuard.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    boolean next = !V75SmoothGuard.isEnabled();
+                    V75SmoothGuard.setEnabled(next);
+                    if (tvSmoothGuard != null) tvSmoothGuard.setText(next ? "开启" : "关闭");
+                    AppLogRecorder.get().record("V75SmoothGuard", "User toggled V75 smooth guard: " + next);
+                    Toast.makeText(mContext, next ? "V75流畅护航已开启（4K高帧率稳态30fps，下次起播生效）" : "V75流畅护航已关闭（按原片帧率输出）", Toast.LENGTH_SHORT).show();
+                }
+            });
+        }
+
+        final TextView tvNightAudio = findViewById(R.id.tvNightAudio);
+        if (tvNightAudio != null) {
+            tvNightAudio.setText(V75NightAudioEffect.isEnabled() ? "开启" : "关闭");
+        }
+        View llNightAudio = findViewById(R.id.llNightAudio);
+        if (llNightAudio != null) {
+            llNightAudio.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    boolean next = !V75NightAudioEffect.isEnabled();
+                    V75NightAudioEffect.setEnabled(next);
+                    if (tvNightAudio != null) tvNightAudio.setText(next ? "开启" : "关闭");
+                    AppLogRecorder.get().record("NightAudio", "User toggled night DRC mode: " + next);
+                    Toast.makeText(mContext, next ? "夜间防爆音已开启（下次起播生效）" : "夜间防爆音已关闭", Toast.LENGTH_SHORT).show();
+                }
+            });
+        }
         View llSelfTest = findViewById(R.id.llSelfTest);
         if (llSelfTest != null) {
             llSelfTest.setOnClickListener(new View.OnClickListener() {

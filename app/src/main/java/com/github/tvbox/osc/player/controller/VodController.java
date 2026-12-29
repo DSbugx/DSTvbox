@@ -1425,6 +1425,13 @@ public class VodController extends BaseController {
                 listener.playNext(true);
             }
         }
+        // V75: skip main-thread HUD redraws and String.format allocations while controller UI is hidden
+        boolean hudVisible = (mBottomRoot != null && mBottomRoot.getVisibility() == VISIBLE)
+                || (mProgressRoot != null && mProgressRoot.getVisibility() == VISIBLE)
+                || (mPauseRoot != null && mPauseRoot.getVisibility() == VISIBLE);
+        if (!hudVisible) {
+            return;
+        }
         mCurrentTime.setText(stringForTime(position));
         mTotalTime.setText(stringForTime(duration));
         seekTime.setText(formatSeekTime(position) + " | " + formatSeekTime(duration)); //右上角进度条时间显示
