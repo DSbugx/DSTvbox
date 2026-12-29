@@ -19,36 +19,22 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Set up JDK 21
+      - name: Set up JDK 17
         uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
-          java-version: '21'
+          java-version: '17'
           cache: 'gradle'
 
-      - name: Configure optional release signing
-        if: ${{ inputs.build_type == 'release' }}
-        env:
-          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
-          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
-          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
-        run: |
-          if [ -n "$KEYSTORE_BASE64" ]; then
-            echo "$KEYSTORE_BASE64" | base64 -d > release.jks
-            printf 'storeFile=%s\nkeyAlias=%s\nstorePassword=%s\n' "${{ github.workspace }}/release.jks" "$KEY_ALIAS" "$STORE_PASSWORD" > local.properties
-          else
-            echo "No signing secrets configured; building unsigned release APK."
-          fi
-
-      - name: Build leanback arm64-v8a APK
+      - name: Build java64 arm64-v8a APK
         run: |
           mkdir -p build_logs
           chmod +x gradlew
           set -o pipefail
           if [ "${{ inputs.build_type }}" = "release" ]; then
-            ./gradlew :app:assembleLeanbackRelease --stacktrace --info 2>&1 | tee build_logs/gradle_build.log
+            ./gradlew :app:assembleJava64Release --stacktrace 2>&1 | tee build_logs/gradle_build.log
           else
-            ./gradlew :app:assembleLeanbackDebug --stacktrace 2>&1 | tee build_logs/gradle_build.log
+            ./gradlew :app:assembleJava64Debug --stacktrace 2>&1 | tee build_logs/gradle_build.log
           fi
 
       - name: Extract error summary
