@@ -6,8 +6,8 @@ android {
     defaultConfig {
         applicationId 'com.ds.tvbox'
         targetSdkVersion 28
-        versionCode 103
-        versionName '1.0.3'
+        versionCode 105
+        versionName '1.0.5'
         multiDexEnabled true
         //设置room的Schema的位置
         javaCompileOptions {
