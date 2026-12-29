@@ -89,11 +89,9 @@ public class ExoPlayer extends ExoMediaPlayer {
     public ExoPlayer(Context context) {
         super(context);
         setLoadControl(new DefaultLoadControl.Builder()
-                .setBufferDurationsMs(
-                        DefaultLoadControl.DEFAULT_MIN_BUFFER_MS,
-                        DefaultLoadControl.DEFAULT_MAX_BUFFER_MS,
-                        DefaultLoadControl.DEFAULT_BUFFER_FOR_PLAYBACK_MS,
-                        DefaultLoadControl.DEFAULT_BUFFER_FOR_PLAYBACK_AFTER_REBUFFER_MS)
+                .setTargetBufferBytes(64 * 1024 * 1024)
+                .setPrioritizeTimeOverSizeThresholds(false)
+                .setBufferDurationsMs(15_000, 50_000, 1_500, 3_000)
                 .build());
         setRenderersFactory(buildRenderersFactory(context));
         LOG.i("echo-exo-low-memory-load-control");
@@ -103,6 +101,15 @@ public class ExoPlayer extends ExoMediaPlayer {
     @Override
     public void initPlayer() {
         super.initPlayer();
+        if (mInternalPlayer != null) {
+            mInternalPlayer.setAudioAttributes(
+                    new AudioAttributes.Builder()
+                            .setUsage(C.USAGE_MEDIA)
+                            .setContentType(C.CONTENT_TYPE_MOVIE)
+                            .build(),
+                    true
+            );
+        }
         bufferingHandler = new Handler(mInternalPlayer.getApplicationLooper());
         mInternalPlayer.addListener(new Player.Listener() {
             @Override
@@ -232,13 +239,7 @@ public class ExoPlayer extends ExoMediaPlayer {
         })
                 .setEnableDecoderFallback(true)
                 .setExtensionRendererMode(DefaultRenderersFactory.EXTENSION_RENDERER_MODE_ON);
-        try {
-            Method method = DefaultRenderersFactory.class.getMethod("forceDisableMediaCodecAsynchronousQueueing");
-            method.invoke(factory);
-            LOG.i("echo-exo-disable-async-codec-queue");
-        } catch (Throwable th) {
-            LOG.i("echo-exo-disable-async-codec-queue-skip:" + th.getClass().getSimpleName());
-        }
+        // V75 (Android 10 / SDK 29): keep MediaCodec asynchronous queueing enabled for smooth 4K high-bitrate playback
         return factory;
     }
 
