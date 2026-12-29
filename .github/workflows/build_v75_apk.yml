@@ -30,14 +30,18 @@ jobs:
         uses: android-actions/setup-android@v3
 
       - name: Configure optional release signing
-        if: ${{ inputs.build_type == 'release' && secrets.KEYSTORE_BASE64 != '' }}
+        if: ${{ inputs.build_type == 'release' }}
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
         run: |
-          echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 -d > release.jks
-          cat << EOF > local.properties
-          storeFile=${{ github.workspace }}/release.jks
-          keyAlias=${{ secrets.KEY_ALIAS }}
-          storePassword=${{ secrets.STORE_PASSWORD }}
-          EOF
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "$KEYSTORE_BASE64" | base64 -d > release.jks
+            printf 'storeFile=%s\nkeyAlias=%s\nstorePassword=%s\n' "${{ github.workspace }}/release.jks" "$KEY_ALIAS" "$STORE_PASSWORD" > local.properties
+          else
+            echo "No signing secrets configured; building unsigned release APK."
+          fi
 
       - name: Build leanback arm64-v8a APK
         run: |
