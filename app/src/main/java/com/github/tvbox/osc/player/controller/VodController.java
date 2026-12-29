@@ -1427,8 +1427,7 @@ public class VodController extends BaseController {
         }
         // V75: skip main-thread HUD redraws and String.format allocations while controller UI is hidden
         boolean hudVisible = (mBottomRoot != null && mBottomRoot.getVisibility() == VISIBLE)
-                || (mProgressRoot != null && mProgressRoot.getVisibility() == VISIBLE)
-                || (mPauseRoot != null && mPauseRoot.getVisibility() == VISIBLE);
+                || (mProgressRoot != null && mProgressRoot.getVisibility() == VISIBLE);
         if (!hudVisible) {
             return;
         }
