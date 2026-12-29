@@ -38,6 +38,10 @@ public class LogRequestProcess implements RequestProcess {
 
     private NanoHTTPD.Response serveLogPage() {
         String preview = escapeHtml(AppLogRecorder.get().getTailPreview(120));
+        String testSummary = AppLogRecorder.get().getLastSelfTestSummary();
+        String testBlock = (testSummary != null && !testSummary.isEmpty())
+                ? "<div style=\"background:#052e16;border:1px solid #10b981;border-radius:8px;padding:12px;margin-bottom:16px;\"><div style=\"font-weight:700;color:#34d399;margin-bottom:6px;\">最近一次一键自检报告</div><pre style=\"margin:0;border:none;background:transparent;padding:0;max-height:36vh;\">" + escapeHtml(testSummary) + "</pre></div>"
+                : "";
         String sizeText = escapeHtml(AppLogRecorder.get().getReadableSize());
         String deviceInfo = escapeHtml(Build.MANUFACTURER + " " + Build.MODEL + " · Android " + Build.VERSION.RELEASE + " (API " + Build.VERSION.SDK_INT + ")");
         String html = "<!DOCTYPE html><html lang=\"zh-CN\"><head><meta charset=\"utf-8\">"
@@ -57,7 +61,7 @@ public class LogRequestProcess implements RequestProcess {
                 + "<a class=\"btn sec\" href=\"/log/page\">刷新预览</a>"
                 + "<a class=\"btn danger\" href=\"/log/clear\">清空日志</a>"
                 + "</div>"
-                + "<pre>" + preview + "</pre>"
+                + testBlock + "<pre>" + preview + "</pre>"
                 + "</body></html>";
         NanoHTTPD.Response resp = NanoHTTPD.newFixedLengthResponse(NanoHTTPD.Response.Status.OK, "text/html; charset=utf-8", html);
         resp.addHeader("Cache-Control", "no-store");

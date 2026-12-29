@@ -40,6 +40,7 @@ public final class AppLogRecorder {
     private final Object writeLock = new Object();
     private volatile File logDir;
     private volatile boolean started;
+    private volatile String lastSelfTestSummary = "";
 
     public static AppLogRecorder get() {
         return INSTANCE;
@@ -242,4 +243,13 @@ public final class AppLogRecorder {
         list.add(new File(dir, CURRENT_LOG));
         return list;
     }
+
+    public void setLastSelfTestSummary(String summary) {
+        this.lastSelfTestSummary = summary == null ? "" : summary;
+    }
+
+    public String getLastSelfTestSummary() {
+        return lastSelfTestSummary == null ? "" : lastSelfTestSummary;
+    }
+
 }

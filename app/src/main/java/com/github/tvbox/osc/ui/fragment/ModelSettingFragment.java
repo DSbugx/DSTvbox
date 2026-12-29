@@ -38,6 +38,7 @@ import com.github.tvbox.osc.ui.activity.SettingActivity;
 import com.github.tvbox.osc.ui.adapter.ApiHistoryDialogAdapter;
 import com.github.tvbox.osc.ui.adapter.SelectDialogAdapter;
 import com.github.tvbox.osc.ui.dialog.AboutDialog;
+import com.github.tvbox.osc.ui.dialog.SelfTestDialog;
 import com.github.tvbox.osc.ui.dialog.ApiDialog;
 import com.github.tvbox.osc.ui.dialog.ApiHistoryDialog;
 import com.github.tvbox.osc.ui.dialog.BackupDialog;
@@ -309,6 +310,23 @@ public class ModelSettingFragment extends BaseLazyFragment {
                             })
                             .setPositiveButton("关闭", null)
                             .show();
+                }
+            });
+        }
+
+        View llSelfTest = findViewById(R.id.llSelfTest);
+        if (llSelfTest != null) {
+            llSelfTest.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    SelfTestDialog.show(mContext, new Runnable() {
+                        @Override
+                        public void run() {
+                            if (tvDebugLogSize != null) {
+                                tvDebugLogSize.setText(AppLogRecorder.get().getReadableSize());
+                            }
+                        }
+                    });
                 }
             });
         }
