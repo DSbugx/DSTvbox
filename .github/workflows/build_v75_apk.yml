@@ -26,28 +26,46 @@ jobs:
           java-version: '21'
           cache: 'gradle'
 
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
       - name: Configure optional release signing
-        if: ${{ inputs.build_type == 'release' }}
-        env:
-          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
-          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
-          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
+        if: ${{ inputs.build_type == 'release' && secrets.KEYSTORE_BASE64 != '' }}
         run: |
-          if [ -n "$KEYSTORE_BASE64" ]; then
-            echo "$KEYSTORE_BASE64" | base64 -d > release.jks
-            printf 'storeFile=%s\nkeyAlias=%s\nstorePassword=%s\n' "${{ github.workspace }}/release.jks" "$KEY_ALIAS" "$STORE_PASSWORD" > local.properties
-          else
-            echo "No signing secrets configured; building unsigned release APK."
-          fi
+          echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 -d > release.jks
+          cat << EOF > local.properties
+          storeFile=${{ github.workspace }}/release.jks
+          keyAlias=${{ secrets.KEY_ALIAS }}
+          storePassword=${{ secrets.STORE_PASSWORD }}
+          EOF
 
       - name: Build leanback arm64-v8a APK
         run: |
+          mkdir -p build_logs
           chmod +x gradlew
+          set -o pipefail
           if [ "${{ inputs.build_type }}" = "release" ]; then
-            ./gradlew :app:assembleLeanbackRelease --stacktrace
+            ./gradlew :app:assembleLeanbackRelease --stacktrace --info 2>&1 | tee build_logs/gradle_build.log
           else
-            ./gradlew :app:assembleLeanbackDebug --stacktrace
+            ./gradlew :app:assembleLeanbackDebug --stacktrace 2>&1 | tee build_logs/gradle_build.log
           fi
+
+      - name: Extract error summary
+        if: always()
+        run: |
+          mkdir -p build_logs
+          if [ -f build_logs/gradle_build.log ]; then
+            grep -nE "FAILURE:|What went wrong|Caused by:|error:|Exception|Task :.*FAILED" build_logs/gradle_build.log > build_logs/error_summary.txt || true
+            tail -n 200 build_logs/gradle_build.log > build_logs/gradle_tail_200.log || true
+          fi
+
+      - name: Upload build logs (always)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: YingShiCangKu-V75-build-logs-${{ github.run_number }}
+          path: build_logs/
+          if-no-files-found: warn
 
       - name: Verify arm64-v8a only ABI
         run: |
