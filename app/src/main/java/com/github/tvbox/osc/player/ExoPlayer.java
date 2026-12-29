@@ -89,9 +89,9 @@ public class ExoPlayer extends ExoMediaPlayer {
     public ExoPlayer(Context context) {
         super(context);
         setLoadControl(new DefaultLoadControl.Builder()
-                .setTargetBufferBytes(64 * 1024 * 1024)
-                .setPrioritizeTimeOverSizeThresholds(false)
-                .setBufferDurationsMs(15_000, 50_000, 1_500, 3_000)
+                .setTargetBufferBytes(96 * 1024 * 1024)
+                .setPrioritizeTimeOverSizeThresholds(true)
+                .setBufferDurationsMs(25_000, 60_000, 2_000, 5_000)
                 .build());
         setRenderersFactory(buildRenderersFactory(context));
         LOG.i("echo-exo-low-memory-load-control");
@@ -239,7 +239,10 @@ public class ExoPlayer extends ExoMediaPlayer {
         })
                 .setEnableDecoderFallback(true)
                 .setExtensionRendererMode(DefaultRenderersFactory.EXTENSION_RENDERER_MODE_PREFER);
-        // V75 (Android 10 / SDK 29): keep MediaCodec asynchronous queueing enabled for smooth 4K high-bitrate playback
+        // V75 (Android 10 / API 29): ExoPlayer 2.19 only enables async queueing by default on API 31+,
+        // so explicitly force-enable it here to eliminate 4K 60fps synchronous feeding drops.
+        factory.forceEnableMediaCodecAsynchronousQueueing();
+        factory.experimentalSetSynchronizeCodecInteractionsWithQueueingEnabled(true);
         return factory;
     }
 
