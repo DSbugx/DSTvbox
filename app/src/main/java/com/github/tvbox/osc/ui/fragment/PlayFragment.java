@@ -93,7 +93,9 @@ import com.lzy.okgo.model.HttpHeaders;
 import com.lzy.okgo.model.Response;
 import com.obsez.android.lib.filechooser.ChooserDialog;
 import com.orhanobut.hawk.Hawk;
+import android.util.TypedValue;
 import com.google.android.exoplayer2.text.Cue;
+import com.google.android.exoplayer2.ui.CaptionStyleCompat;
 
 import org.greenrobot.eventbus.EventBus;
 import org.greenrobot.eventbus.Subscribe;
@@ -553,6 +555,11 @@ public class PlayFragment extends BaseLazyFragment {
             @Override
             public void setTextSize(int size) {
                 mController.mSubtitleView.setTextSize(size);
+                if (mController.mExoSubtitleView != null) {
+                    mController.mExoSubtitleView.setApplyEmbeddedStyles(false);
+                    mController.mExoSubtitleView.setApplyEmbeddedFontSizes(false);
+                    mController.mExoSubtitleView.setFixedTextSize(TypedValue.COMPLEX_UNIT_SP, size);
+                }
             }
             @Override
             public void setSubtitleDelay(int milliseconds) {
@@ -671,17 +678,20 @@ public class PlayFragment extends BaseLazyFragment {
                     for (TrackInfoBean audio : bean) {
                         audio.selected = isSameTrack(audio, value);
                     }
-                    mediaPlayer.pause();
-                    long progress = mediaPlayer.getCurrentPosition();//保存当前进度，ijk 切换轨道 会有快进几秒
-                    if (mediaPlayer instanceof IjkMediaPlayer)((IjkMediaPlayer)mediaPlayer).setTrack(value.trackId,progressKey);
-                    if (mediaPlayer instanceof ExoPlayer)((ExoPlayer)mediaPlayer).setTrack(value,progressKey);
-                    new Handler().postDelayed(new Runnable() {
-                        @Override
-                        public void run() {
-                            if(mediaPlayer instanceof IjkMediaPlayer)mediaPlayer.seekTo(progress);
-                            mediaPlayer.start();
-                        }
-                    }, 200);
+                    if (mediaPlayer instanceof ExoPlayer) {
+                        ((ExoPlayer) mediaPlayer).setTrack(value, progressKey);
+                    } else {
+                        mediaPlayer.pause();
+                        long progress = mediaPlayer.getCurrentPosition();
+                        if (mediaPlayer instanceof IjkMediaPlayer) ((IjkMediaPlayer) mediaPlayer).setTrack(value.trackId, progressKey);
+                        new Handler().postDelayed(new Runnable() {
+                            @Override
+                            public void run() {
+                                if (mediaPlayer instanceof IjkMediaPlayer) mediaPlayer.seekTo(progress);
+                                mediaPlayer.start();
+                            }
+                        }, 200);
+                    }
                     dialog.dismiss();
                 } catch (Exception e) {
                     LOG.e("切换音轨出错");
@@ -728,20 +738,22 @@ public class PlayFragment extends BaseLazyFragment {
                     for (TrackInfoBean track : tracks) {
                         track.selected = isSameTrack(track, value);
                     }
-                    mediaPlayer.pause();
-                    long progress = mediaPlayer.getCurrentPosition();
-                    if (mediaPlayer instanceof IjkMediaPlayer) {
-                        ((IjkMediaPlayer) mediaPlayer).setTrack(value.trackId);
-                    } else if (mediaPlayer instanceof ExoPlayer) {
+                    if (mediaPlayer instanceof ExoPlayer) {
                         ((ExoPlayer) mediaPlayer).setTrack(value, "");
-                    }
-                    new Handler().postDelayed(new Runnable() {
-                        @Override
-                        public void run() {
-                            mediaPlayer.seekTo(progress);
-                            mediaPlayer.start();
+                    } else {
+                        mediaPlayer.pause();
+                        long progress = mediaPlayer.getCurrentPosition();
+                        if (mediaPlayer instanceof IjkMediaPlayer) {
+                            ((IjkMediaPlayer) mediaPlayer).setTrack(value.trackId);
                         }
-                    }, 200);
+                        new Handler().postDelayed(new Runnable() {
+                            @Override
+                            public void run() {
+                                mediaPlayer.seekTo(progress);
+                                mediaPlayer.start();
+                            }
+                        }, 200);
+                    }
                     dialog.dismiss();
                 } catch (Exception e) {
                     LOG.e("echo-switch-video-track-error:" + e.getMessage());
@@ -869,7 +881,18 @@ public class PlayFragment extends BaseLazyFragment {
         if (!exoInternalSubtitle || mController == null || mController.mExoSubtitleView == null) return;
         float scale = SubtitleHelper.getExoSubtitleScale() / 100f;
         float position = SubtitleHelper.getExoSubtitlePosition();
-        mController.mExoSubtitleView.setFractionalTextSize(0.0533f * scale);
+        mController.mExoSubtitleView.setApplyEmbeddedStyles(false);
+        mController.mExoSubtitleView.setApplyEmbeddedFontSizes(false);
+        mController.mExoSubtitleView.setStyle(new CaptionStyleCompat(
+                Color.WHITE,
+                Color.TRANSPARENT,
+                Color.TRANSPARENT,
+                CaptionStyleCompat.EDGE_TYPE_OUTLINE,
+                Color.BLACK,
+                null
+        ));
+        int userSp = SubtitleHelper.getTextSize(requireActivity());
+        mController.mExoSubtitleView.setFixedTextSize(TypedValue.COMPLEX_UNIT_SP, Math.max(12f, userSp * scale));
         mController.mExoSubtitleView.setBottomPaddingFraction(limit(0.08f + position / 100f, 0f, 0.9f));
 
         List<Cue> displayCues = new ArrayList<>();

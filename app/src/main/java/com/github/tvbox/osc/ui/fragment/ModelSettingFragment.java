@@ -139,7 +139,7 @@ public class ModelSettingFragment extends BaseLazyFragment {
         tvRecStyleText = findViewById(R.id.showRecStyleText);
         tvRecStyleText.setText(Hawk.get(HawkConfig.HOME_REC_STYLE, false) ? "是" : "否");
         tvShowPreviewText = findViewById(R.id.showPreviewText);
-        tvShowPreviewText.setText(Hawk.get(HawkConfig.SHOW_PREVIEW, true) ? "开启" : "关闭");
+        tvShowPreviewText.setText(Hawk.get(HawkConfig.SHOW_PREVIEW, false) ? "开启" : "关闭");
         tvDebugOpen = findViewById(R.id.tvDebugOpen);
         tvParseWebView = findViewById(R.id.tvParseWebView);
         tvMediaCodec = findViewById(R.id.tvMediaCodec);
@@ -279,7 +279,8 @@ public class ModelSettingFragment extends BaseLazyFragment {
                         Toast.makeText(mContext, "局域网服务未启动，请检查电视网络连接", Toast.LENGTH_SHORT).show();
                         return;
                     }
-                    String url = base + "/log/page";
+                    String cleanBase = base.endsWith("/") ? base.substring(0, base.length() - 1) : base;
+                    String url = cleanBase + "/log/page";
                     Bitmap qr = QRCodeGen.generateBitmap(url, 420, 420, 2);
                     LinearLayout box = new LinearLayout(mContext);
                     box.setOrientation(LinearLayout.VERTICAL);
@@ -798,8 +799,8 @@ public class ModelSettingFragment extends BaseLazyFragment {
             @Override
             public void onClick(View v) {
                 FastClickCheckUtil.check(v);
-                Hawk.put(HawkConfig.SHOW_PREVIEW, !Hawk.get(HawkConfig.SHOW_PREVIEW, true));
-                tvShowPreviewText.setText(Hawk.get(HawkConfig.SHOW_PREVIEW, true) ? "开启" : "关闭");
+                Hawk.put(HawkConfig.SHOW_PREVIEW, !Hawk.get(HawkConfig.SHOW_PREVIEW, false));
+                tvShowPreviewText.setText(Hawk.get(HawkConfig.SHOW_PREVIEW, false) ? "开启" : "关闭");
             }
         });
         findViewById(R.id.llHistoryNum).setOnClickListener(new View.OnClickListener() {

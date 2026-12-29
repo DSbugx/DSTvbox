@@ -1157,6 +1157,19 @@ public class VodController extends BaseController {
     void initSubtitleInfo() {
         int subtitleTextSize = SubtitleHelper.getTextSize(mActivity);
         mSubtitleView.setTextSize(subtitleTextSize);
+        if (mExoSubtitleView != null) {
+            mExoSubtitleView.setApplyEmbeddedStyles(false);
+            mExoSubtitleView.setApplyEmbeddedFontSizes(false);
+            mExoSubtitleView.setStyle(new CaptionStyleCompat(
+                    Color.WHITE,
+                    Color.TRANSPARENT,
+                    Color.TRANSPARENT,
+                    CaptionStyleCompat.EDGE_TYPE_OUTLINE,
+                    Color.BLACK,
+                    null
+            ));
+            mExoSubtitleView.setFixedTextSize(TypedValue.COMPLEX_UNIT_SP, subtitleTextSize);
+        }
     }
 
     @Override

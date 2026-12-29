@@ -14,15 +14,25 @@ import fi.iki.elonen.NanoHTTPD;
 
 public class LogRequestProcess implements RequestProcess {
 
+    private String norm(String fileName) {
+        if (fileName == null) return "";
+        String p = fileName.trim();
+        while (p.startsWith("//")) p = p.substring(1);
+        if (!p.startsWith("/")) p = "/" + p;
+        return p;
+    }
+
     @Override
     public boolean isRequest(NanoHTTPD.IHTTPSession session, String fileName) {
-        return "/log/page".equals(fileName) || "/log/download".equals(fileName) || "/log/clear".equals(fileName);
+        String p = norm(fileName);
+        return "/log/page".equals(p) || "/log/download".equals(p) || "/log/clear".equals(p);
     }
 
     @Override
     public NanoHTTPD.Response doResponse(NanoHTTPD.IHTTPSession session, String fileName, Map<String, String> params, Map<String, String> files) {
-        if ("/log/download".equals(fileName)) return serveLogDownload();
-        if ("/log/clear".equals(fileName)) return serveLogClear();
+        String p = norm(fileName);
+        if ("/log/download".equals(p)) return serveLogDownload();
+        if ("/log/clear".equals(p)) return serveLogClear();
         return serveLogPage();
     }
 

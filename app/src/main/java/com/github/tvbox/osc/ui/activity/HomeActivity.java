@@ -159,11 +159,15 @@ public class HomeActivity extends BaseActivity {
         ControlManager.get().startServer();
         initView();
         initViewModel();
-        useCacheConfig = false;
+        String savedApi = Hawk.get(HawkConfig.API_URL, "");
+        java.io.File cachedCfg = new java.io.File(getFilesDir(), "tvbox_config.json");
+        useCacheConfig = !android.text.TextUtils.isEmpty(savedApi) && cachedCfg.exists() && cachedCfg.length() > 0;
         Intent intent = getIntent();
         if (intent != null && intent.getExtras() != null) {
             Bundle bundle = intent.getExtras();
-            useCacheConfig = bundle.getBoolean("useCache", false);
+            if (bundle.containsKey("useCache")) {
+                useCacheConfig = bundle.getBoolean("useCache", useCacheConfig);
+            }
         }
         initData();
     }

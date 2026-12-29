@@ -10,6 +10,9 @@ import com.github.tvbox.osc.util.LOG;
 import com.google.android.exoplayer2.C;
 import com.google.android.exoplayer2.DefaultLoadControl;
 import com.google.android.exoplayer2.DefaultRenderersFactory;
+import com.google.android.exoplayer2.audio.AudioAttributes;
+import com.google.android.exoplayer2.audio.AudioSink;
+import com.google.android.exoplayer2.audio.DefaultAudioSink;
 import com.google.android.exoplayer2.Format;
 import com.google.android.exoplayer2.PlaybackException;
 import com.google.android.exoplayer2.Player;
@@ -569,6 +572,19 @@ public class ExoPlayer extends ExoMediaPlayer {
                         new Class<?>[]{Renderer.class},
                         new SubtitleOffsetRendererHandler(renderer, subtitleDelayProvider)));
             }
+        }
+
+        @Override
+        protected AudioSink buildAudioSink(Context context, boolean enableFloatOutput,
+                                           boolean enableAudioTrackPlaybackParams, boolean enableOffload) {
+            return new DefaultAudioSink.Builder(context)
+                    .setAudioProcessors(new com.google.android.exoplayer2.audio.AudioProcessor[]{
+                            new V75DialogueDownmixProcessor()
+                    })
+                    .setEnableFloatOutput(false)
+                    .setEnableAudioTrackPlaybackParams(enableAudioTrackPlaybackParams)
+                    .setOffloadMode(DefaultAudioSink.OFFLOAD_MODE_DISABLED)
+                    .build();
         }
     }
 

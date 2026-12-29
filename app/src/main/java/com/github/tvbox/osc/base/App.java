@@ -68,6 +68,12 @@ public class App extends MultiDexApplication {
         Hawk.init(this).build();
         Hawk.put(HawkConfig.DEBUG_OPEN, false);
         Hawk.put(HawkConfig.PLAYER_IS_LIVE, false);
+        if (!Hawk.contains(HawkConfig.SHOW_PREVIEW)) {
+            Hawk.put(HawkConfig.SHOW_PREVIEW, false);
+        }
+        if (!Hawk.contains(HawkConfig.PLAY_RENDER)) {
+            Hawk.put(HawkConfig.PLAY_RENDER, 1);
+        }
         if (!Hawk.contains(HawkConfig.PLAY_TYPE)) {
             Hawk.put(HawkConfig.PLAY_TYPE, 2);
         } else if (Hawk.get(HawkConfig.PLAY_TYPE, 2) == 0) {
