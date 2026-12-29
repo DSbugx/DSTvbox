@@ -26,6 +26,14 @@ jobs:
           java-version: '17'
           cache: 'gradle'
 
+      - name: Read app version from app/build.gradle
+        run: |
+          VER_NAME=$(grep -m1 "versionName" app/build.gradle | sed -E "s/.*['\"]([^'\"]+)['\"].*/\1/")
+          VER_CODE=$(grep -m1 "versionCode" app/build.gradle | sed -E "s/.*versionCode[[:space:]]+([0-9]+).*/\1/")
+          echo "VER_NAME=${VER_NAME:-1.0.0}" >> "$GITHUB_ENV"
+          echo "VER_CODE=${VER_CODE:-100}" >> "$GITHUB_ENV"
+          echo "Detected version: v${VER_NAME}-b${VER_CODE}"
+
       - name: Prepare Android SDK local.properties & Linux buildPython
         run: |
           SDK_DIR="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
@@ -58,12 +66,13 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: YingShiCangKu-V75-build-logs-${{ github.run_number }}
+          name: YingShiCangKu-V75-v${{ env.VER_NAME }}-b${{ env.VER_CODE }}-logs-${{ github.run_number }}
           path: build_logs/
           if-no-files-found: warn
 
-      - name: Verify arm64-v8a only ABI
+      - name: Verify arm64-v8a only ABI & rename APK with version
         run: |
+          mkdir -p dist_apk
           APK=$(find app/build/outputs/apk -name "*.apk" | head -n 1)
           echo "Built APK: $APK"
           unzip -l "$APK" | grep "lib/" || true
@@ -71,9 +80,12 @@ jobs:
             echo "ERROR: armeabi-v7a should not be packaged!" >&2
             exit 1
           fi
+          TARGET="dist_apk/YingShiCangKu-V75-v${VER_NAME}-b${VER_CODE}-arm64-${{ inputs.build_type }}.apk"
+          cp "$APK" "$TARGET"
+          ls -lh "$TARGET"
 
-      - name: Upload V75 APK artifact
+      - name: Upload versioned V75 APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: YingShiCangKu-V75-arm64-${{ inputs.build_type }}
-          path: app/build/outputs/apk/**/*.apk
+          name: YingShiCangKu-V75-v${{ env.VER_NAME }}-b${{ env.VER_CODE }}-arm64-${{ inputs.build_type }}
+          path: dist_apk/*.apk
