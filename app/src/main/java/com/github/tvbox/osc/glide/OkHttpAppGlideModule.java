@@ -16,6 +16,15 @@ import com.bumptech.glide.module.AppGlideModule;
 import com.bumptech.glide.request.RequestOptions;
 
 import java.io.InputStream;
+import java.net.Inet4Address;
+import java.net.InetAddress;
+import java.net.UnknownHostException;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.concurrent.TimeUnit;
+
+import okhttp3.Dns;
+import okhttp3.OkHttpClient;
 
 @GlideModule
 public class OkHttpAppGlideModule extends AppGlideModule {
@@ -36,7 +45,30 @@ public class OkHttpAppGlideModule extends AppGlideModule {
 
     @Override
     public void registerComponents(@NonNull Context context, @NonNull Glide glide, @NonNull Registry registry) {
-        registry.replace(GlideUrl.class, InputStream.class, new OkHttpUrlLoader.Factory(com.github.catvod.net.OkHttp.client()));
+        // V75: IPv4-first DNS + shorter timeouts so broken IPv6 poster hosts never stall for 20s
+        OkHttpClient imageClient = com.github.catvod.net.OkHttp.client().newBuilder()
+                .connectTimeout(6, TimeUnit.SECONDS)
+                .readTimeout(10, TimeUnit.SECONDS)
+                .dns(new Dns() {
+                    @NonNull
+                    @Override
+                    public List<InetAddress> lookup(@NonNull String hostname) throws UnknownHostException {
+                        List<InetAddress> all = Dns.SYSTEM.lookup(hostname);
+                        List<InetAddress> v4 = new ArrayList<>();
+                        List<InetAddress> other = new ArrayList<>();
+                        for (InetAddress addr : all) {
+                            if (addr instanceof Inet4Address) {
+                                v4.add(addr);
+                            } else {
+                                other.add(addr);
+                            }
+                        }
+                        v4.addAll(other);
+                        return v4;
+                    }
+                })
+                .build();
+        registry.replace(GlideUrl.class, InputStream.class, new OkHttpUrlLoader.Factory(imageClient));
     }
 
     @Override

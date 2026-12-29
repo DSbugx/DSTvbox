@@ -18,6 +18,7 @@ import android.content.pm.PackageManager;
 import android.os.Environment;
 import androidx.core.content.ContextCompat;
 import com.github.tvbox.osc.util.AppLogRecorder;
+import com.github.tvbox.osc.util.SubtitleCharsetHelper;
 import com.bumptech.glide.Glide;
 import android.view.KeyEvent;
 import android.view.MotionEvent;
@@ -542,8 +543,9 @@ public class PlayFragment extends BaseLazyFragment {
         if (path != null && path .length() > 0) {
             hideExoInternalSubtitle();
             // 设置字幕
+            String resolvedPath = SubtitleCharsetHelper.ensureUtf8Path(mContext, path);
             mController.mSubtitleView.setVisibility(View.GONE);
-            mController.mSubtitleView.setSubtitlePath(path);
+            mController.mSubtitleView.setSubtitlePath(resolvedPath);
             mController.mSubtitleView.setVisibility(View.VISIBLE);
         }
     }
