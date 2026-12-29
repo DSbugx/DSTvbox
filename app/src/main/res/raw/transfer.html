@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+  <meta name="theme-color" content="#090E1A">
+  <title>影视仓库 · 文件快传</title>
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; min-height: 100%;
+      background: radial-gradient(circle at 20% 0%, #15284A 0%, #101B32 38%, #090E1A 100%) fixed;
+      color: #F8FAFC;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei", sans-serif;
+    }
+    .wrap { max-width: 720px; margin: 0 auto; padding: calc(22px + env(safe-area-inset-top)) 18px calc(32px + env(safe-area-inset-bottom)); }
+    .top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+    .brand { display: flex; align-items: center; gap: 11px; }
+    .bar-accent { width: 5px; height: 32px; border-radius: 99px; background: linear-gradient(180deg, #67E8F9, #2563EB); box-shadow: 0 0 14px rgba(56,189,248,.7); }
+    h1 { margin: 0; font-size: 22px; font-weight: 700; }
+    .back { display: inline-flex; align-items: center; padding: 8px 14px; border-radius: 999px; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.14); color: #E2E8F0; text-decoration: none; font-size: 14px; }
+    .panel { background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.13); border-radius: 22px; padding: 22px; backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px); box-shadow: 0 16px 40px rgba(0,0,0,.38); }
+    .hint { color: #94A3B8; font-size: 14px; margin-bottom: 18px; line-height: 1.5; }
+    .pick { display: block; text-align: center; padding: 26px 16px; border-radius: 16px; border: 1.5px dashed rgba(56,189,248,.55); background: rgba(56,189,248,.08); color: #E0F2FE; font-size: 16px; font-weight: 600; cursor: pointer; transition: background .18s; }
+    .pick:hover, .pick.drag-over { background: rgba(56,189,248,.18); }
+    .pick small { display: block; margin-top: 6px; font-weight: 400; font-size: 13px; color: #94A3B8; }
+    .pick input { display: none; }
+    .progress { height: 8px; background: rgba(255,255,255,.1); border-radius: 99px; margin: 18px 0 8px; overflow: hidden; }
+    .bar { height: 100%; width: 0; background: linear-gradient(90deg, #22D3EE, #38BDF8, #2563EB); transition: width .15s; }
+    .status { color: #94A3B8; font-size: 13px; }
+    h3 { margin: 22px 0 12px; font-size: 16px; color: #E2E8F0; }
+    .item { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 13px 14px; margin-bottom: 8px; border-radius: 14px; background: rgba(255,255,255,.045); border: 1px solid rgba(255,255,255,.08); }
+    .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15px; }
+    .name small { color: #94A3B8; }
+    .del { flex-shrink: 0; border: 1px solid rgba(248,113,113,.4); background: rgba(248,113,113,.14); color: #FCA5A5; border-radius: 10px; padding: 7px 12px; font-size: 13px; cursor: pointer; }
+    .empty { color: #64748B; text-align: center; padding: 26px 0; font-size: 14px; }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <div class="top">
+      <div class="brand">
+        <span class="bar-accent"></span>
+        <h1>影视仓库 · 文件快传</h1>
+      </div>
+      <a class="back" href="/">返回助手</a>
+    </div>
+    <section class="panel">
+      <div class="hint">选择或拖拽文件上传到电视的 TVBox/Transfer 目录（支持安装包、配置文件与外挂字幕）</div>
+      <label class="pick" id="dropLabel">
+        点击选择或拖拽文件到此处
+        <small>支持多文件连续上传</small>
+        <input id="pick" type="file" multiple>
+      </label>
+      <div class="progress"><div id="bar" class="bar"></div></div>
+      <div id="status" class="status">等待上传</div>
+      <h3>已上传文件</h3>
+      <div id="list"></div>
+    </section>
+  </main>
+  <script>
+    var pick = document.getElementById('pick'),
+        bar = document.getElementById('bar'),
+        statusEl = document.getElementById('status'),
+        list = document.getElementById('list'),
+        dropLabel = document.getElementById('dropLabel');
+
+    function size(n) {
+      return n < 1024 ? n + ' B' : n < 1048576 ? (n / 1024).toFixed(1) + ' KB' : (n / 1048576).toFixed(1) + ' MB';
+    }
+    function report(n, p) {
+      fetch('transfer/progress', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: 'name=' + encodeURIComponent(n) + '&progress=' + p
+      }).catch(function () {});
+    }
+    function load() {
+      fetch('transfer/files').then(function (r) { return r.json(); }).then(function (a) {
+        list.innerHTML = '';
+        if (!a || !a.length) {
+          list.innerHTML = '<div class="empty">暂无已上传文件</div>';
+          return;
+        }
+        a.forEach(function (f) {
+          var d = document.createElement('div');
+          d.className = 'item';
+          var span = document.createElement('span');
+          span.className = 'name';
+          span.textContent = f.name + ' ';
+          var sm = document.createElement('small');
+          sm.textContent = '(' + size(f.size) + ')';
+          span.appendChild(sm);
+          var btn = document.createElement('button');
+          btn.className = 'del';
+          btn.textContent = '删除';
+          btn.onclick = function () {
+            if (confirm('删除 ' + f.name + '？')) {
+              fetch('transfer/delete', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: 'name=' + encodeURIComponent(f.name)
+              }).then(load);
+            }
+          };
+          d.appendChild(span);
+          d.appendChild(btn);
+          list.appendChild(d);
+        });
+      }).catch(function () {
+        list.innerHTML = '<div class="empty">加载失败，请刷新重试</div>';
+      });
+    }
+    function uploadList(fs) {
+      if (!fs || !fs.length) return;
+      var i = 0;
+      bar.style.width = '0';
+      statusEl.textContent = '准备上传';
+      report('', 0);
+      function next() {
+        if (i >= fs.length) {
+          bar.style.width = '0';
+          statusEl.textContent = '全部上传完成';
+          report('', 0);
+          pick.value = '';
+          load();
+          return;
+        }
+        var f = fs[i++], x = new XMLHttpRequest(), fd = new FormData();
+        bar.style.width = '0';
+        statusEl.textContent = '准备上传 ' + f.name;
+        fd.append('file', f);
+        fd.append('name', f.name);
+        x.open('POST', 'transfer/upload');
+        x.upload.onprogress = function (e) {
+          if (e.lengthComputable) {
+            var p = Math.round(e.loaded / e.total * 100);
+            bar.style.width = p + '%';
+            statusEl.textContent = '正在上传 ' + f.name + ' (' + p + '%)';
+            report(f.name, p >= 100 ? 99 : p);
+          }
+        };
+        x.onload = next;
+        x.onerror = function () {
+          statusEl.textContent = '上传失败：' + f.name;
+          next();
+        };
+        x.send(fd);
+      }
+      next();
+    }
+    pick.onchange = function () { uploadList(pick.files); };
+    ['dragenter', 'dragover'].forEach(function (ev) {
+      dropLabel.addEventListener(ev, function (e) { e.preventDefault(); dropLabel.classList.add('drag-over'); });
+    });
+    ['dragleave', 'drop'].forEach(function (ev) {
+      dropLabel.addEventListener(ev, function (e) { e.preventDefault(); dropLabel.classList.remove('drag-over'); });
+    });
+    dropLabel.addEventListener('drop', function (e) {
+      if (e.dataTransfer && e.dataTransfer.files) uploadList(e.dataTransfer.files);
+    });
+    load();
+  </script>
+</body>
+</html>
