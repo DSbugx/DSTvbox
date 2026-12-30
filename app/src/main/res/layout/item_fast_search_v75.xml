@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:clipChildren="false"
+    android:clipToPadding="false"
+    android:focusable="true"
+    android:gravity="center_horizontal"
+    android:orientation="vertical">
+
+    <FrameLayout
+        android:id="@+id/mItemFrame"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@drawable/shape_v75_poster_focus"
+        android:duplicateParentState="true"
+        android:padding="@dimen/vs_3">
+
+        <com.github.tvbox.osc.ui.tv.widget.V75RoundedFrameLayout
+            android:id="@+id/mPosterClip"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="#E60E1729"
+            android:duplicateParentState="true">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:duplicateParentState="true"
+                android:orientation="vertical">
+
+                <!-- 上段：纯净无底部压画海报 + 左上冰蓝源标 -->
+                <FrameLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/vs_220">
+
+                    <ImageView
+                        android:id="@+id/ivThumb"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:scaleType="centerCrop" />
+
+                    <TextView
+                        android:id="@+id/tvSite"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="top|start"
+                        android:layout_marginStart="@dimen/vs_8"
+                        android:layout_marginLeft="@dimen/vs_8"
+                        android:layout_marginTop="@dimen/vs_8"
+                        android:background="@drawable/bg_v75_source_pill_blue"
+                        android:ellipsize="end"
+                        android:gravity="center"
+                        android:maxWidth="@dimen/vs_140"
+                        android:paddingLeft="@dimen/vs_7"
+                        android:paddingTop="@dimen/vs_2"
+                        android:paddingRight="@dimen/vs_7"
+                        android:paddingBottom="@dimen/vs_2"
+                        android:singleLine="true"
+                        android:textColor="@android:color/white"
+                        android:textSize="@dimen/ts_14"
+                        android:textStyle="bold" />
+                </FrameLayout>
+
+                <!-- 极细玻璃光丝分隔线 -->
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:background="#1AFFFFFF" />
+
+                <!-- 下段：液态玻璃信息托盘 -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:minHeight="@dimen/vs_60"
+                    android:background="@drawable/bg_v75_glass_card_footer"
+                    android:duplicateParentState="true"
+                    android:gravity="center_vertical"
+                    android:orientation="vertical"
+                    android:paddingLeft="@dimen/vs_10"
+                    android:paddingTop="@dimen/vs_8"
+                    android:paddingRight="@dimen/vs_10"
+                    android:paddingBottom="@dimen/vs_8">
+
+                    <TextView
+                        android:id="@+id/tvName"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:ellipsize="marquee"
+                        android:gravity="start|center_vertical"
+                        android:marqueeRepeatLimit="marquee_forever"
+                        android:singleLine="true"
+                        android:textColor="#F8FAFC"
+                        android:textSize="@dimen/ts_18"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/tvNote"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/vs_2"
+                        android:ellipsize="end"
+                        android:gravity="start|center_vertical"
+                        android:singleLine="true"
+                        android:textColor="#FBBF24"
+                        android:textSize="@dimen/ts_14" />
+                </LinearLayout>
+            </LinearLayout>
+        </com.github.tvbox.osc.ui.tv.widget.V75RoundedFrameLayout>
+    </FrameLayout>
+</LinearLayout>
