@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="680mm"
+    android:layout_height="wrap_content"
+    android:background="@drawable/bg_v75_modal_panel"
+    android:orientation="vertical"
+    android:paddingLeft="26dp"
+    android:paddingTop="@dimen/vs_22"
+    android:paddingRight="26dp"
+    android:paddingBottom="@dimen/vs_22">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <View
+            android:layout_width="@dimen/vs_4"
+            android:layout_height="@dimen/vs_22"
+            android:background="@drawable/shape_v75_accent_bar" />
+
+        <TextView
+            android:id="@+id/title"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginLeft="@dimen/vs_12"
+            android:text="备份与还原"
+            android:textColor="@android:color/white"
+            android:textSize="@dimen/ts_24"
+            android:textStyle="bold" />
+    </LinearLayout>
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:layout_marginTop="@dimen/vs_12"
+        android:layout_marginBottom="@dimen/vs_16"
+        android:background="#1EFFFFFF" />
+
+    <LinearLayout
+        android:id="@+id/backup_buttons"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/backupNow"
+            android:layout_width="0dp"
+            android:layout_height="@dimen/vs_44"
+            android:layout_weight="1"
+            android:background="@drawable/shape_v75_primary_pill"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center"
+            android:text="立即备份"
+            android:textColor="@android:color/white"
+            android:textSize="@dimen/ts_18"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/storagePermission"
+            android:layout_width="0dp"
+            android:layout_height="@dimen/vs_44"
+            android:layout_marginLeft="@dimen/vs_14"
+            android:layout_weight="1"
+            android:background="@drawable/shape_v75_top_pill"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center"
+            android:text="存储权限"
+            android:textColor="#E2E8F0"
+            android:textSize="@dimen/ts_18" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/restore_tip"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/vs_16"
+        android:layout_marginBottom="@dimen/vs_8"
+        android:text="历史备份记录（点击可还原）"
+        android:textColor="#94A3B8"
+        android:textSize="@dimen/ts_16" />
+
+    <com.owen.tvrecyclerview.widget.TvRecyclerView
+        android:id="@+id/list"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/vs_220"
+        app:tv_selectedItemIsCentered="true" />
+</LinearLayout>
