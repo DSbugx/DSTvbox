@@ -1,0 +1,260 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <!-- 播放器右侧 34% 液态玻璃「视听增强」边看边调抽屉（画质 + 音效二合一，点选即时生效） -->
+    <LinearLayout
+        android:layout_width="@dimen/vs_410"
+        android:layout_height="match_parent"
+        android:layout_gravity="end"
+        android:background="@drawable/bg_v75_drawer_right"
+        android:clickable="true"
+        android:clipChildren="false"
+        android:clipToPadding="false"
+        android:orientation="vertical"
+        android:paddingLeft="@dimen/vs_24"
+        android:paddingTop="@dimen/vs_28"
+        android:paddingRight="@dimen/vs_24"
+        android:paddingBottom="@dimen/vs_20">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <View
+                android:layout_width="@dimen/vs_4"
+                android:layout_height="@dimen/vs_24"
+                android:layout_marginEnd="@dimen/vs_10"
+                android:layout_marginRight="@dimen/vs_10"
+                android:background="@drawable/shape_v75_accent_bar" />
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="视听增强"
+                android:textColor="@android:color/white"
+                android:textSize="@dimen/ts_24"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:background="@drawable/shape_v75_meta_tag"
+                android:paddingLeft="@dimen/vs_10"
+                android:paddingTop="@dimen/vs_3"
+                android:paddingRight="@dimen/vs_10"
+                android:paddingBottom="@dimen/vs_3"
+                android:text="● 实时生效"
+                android:textColor="#34D399"
+                android:textSize="@dimen/ts_14"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/vs_1"
+            android:layout_marginTop="@dimen/vs_14"
+            android:layout_marginBottom="@dimen/vs_18"
+            android:background="#1EFFFFFF" />
+
+        <!-- 分区 1：画质增强 -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="画质增强"
+            android:textColor="@android:color/white"
+            android:textSize="@dimen/ts_20"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/vs_3"
+            android:text="老片锐化与调色 · 默认原画护 4K HDR"
+            android:textColor="#88CBD5E1"
+            android:textSize="@dimen/ts_14" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/vs_48"
+            android:layout_marginTop="@dimen/vs_12"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/btnVideoOriginal"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:background="@drawable/shape_v75_site_row"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center"
+                android:text="原画直出"
+                android:textColor="#F1F5F9"
+                android:textSize="@dimen/ts_18" />
+
+            <Space
+                android:layout_width="@dimen/vs_10"
+                android:layout_height="wrap_content" />
+
+            <TextView
+                android:id="@+id/btnVideoSharp"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:background="@drawable/shape_v75_site_row"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center"
+                android:text="清晰锐化"
+                android:textColor="#F1F5F9"
+                android:textSize="@dimen/ts_18" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/vs_48"
+            android:layout_marginTop="@dimen/vs_10"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/btnVideoCinema"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:background="@drawable/shape_v75_site_row"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center"
+                android:text="影院质感"
+                android:textColor="#F1F5F9"
+                android:textSize="@dimen/ts_18" />
+
+            <Space
+                android:layout_width="@dimen/vs_10"
+                android:layout_height="wrap_content" />
+
+            <TextView
+                android:id="@+id/btnVideoVivid"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:background="@drawable/shape_v75_site_row"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center"
+                android:text="鲜艳通透"
+                android:textColor="#F1F5F9"
+                android:textSize="@dimen/ts_18" />
+        </LinearLayout>
+
+        <!-- 分区 2：影院音效 -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/vs_24"
+            android:text="影院音效"
+            android:textColor="@android:color/white"
+            android:textSize="@dimen/ts_20"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/vs_3"
+            android:text="纯 PCM 实时处理 · 零延迟切换"
+            android:textColor="#88CBD5E1"
+            android:textSize="@dimen/ts_14" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/vs_48"
+            android:layout_marginTop="@dimen/vs_12"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/btnAudioOriginal"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:background="@drawable/shape_v75_site_row"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center"
+                android:text="原声直出"
+                android:textColor="#F1F5F9"
+                android:textSize="@dimen/ts_18" />
+
+            <Space
+                android:layout_width="@dimen/vs_10"
+                android:layout_height="wrap_content" />
+
+            <TextView
+                android:id="@+id/btnAudioVocal"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:background="@drawable/shape_v75_site_row"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center"
+                android:text="人声增强"
+                android:textColor="#F1F5F9"
+                android:textSize="@dimen/ts_18" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/vs_48"
+            android:layout_marginTop="@dimen/vs_10"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/btnAudioCinema"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:background="@drawable/shape_v75_site_row"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center"
+                android:text="影院环绕"
+                android:textColor="#F1F5F9"
+                android:textSize="@dimen/ts_18" />
+
+            <Space
+                android:layout_width="@dimen/vs_10"
+                android:layout_height="wrap_content" />
+
+            <TextView
+                android:id="@+id/btnAudioNight"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:background="@drawable/shape_v75_site_row"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center"
+                android:text="夜间防爆音"
+                android:textColor="#F1F5F9"
+                android:textSize="@dimen/ts_18" />
+        </LinearLayout>
+
+        <Space
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:text="确定 即时生效   ·   ◀ 返回画面"
+            android:textColor="#66CBD5E1"
+            android:textSize="@dimen/ts_14" />
+    </LinearLayout>
+</FrameLayout>
