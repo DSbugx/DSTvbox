@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <!-- 右侧液态玻璃选择抽屉（倍速 / 画面比例 / 音效预设 / 画质预设 / 音轨 统一风格，不挡画面中央主体） -->
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/cl_root"
+        android:layout_width="@dimen/vs_390"
+        android:layout_height="match_parent"
+        android:layout_gravity="end"
+        android:background="@drawable/bg_v75_drawer_right"
+        android:paddingLeft="@dimen/vs_24"
+        android:paddingTop="@dimen/vs_28"
+        android:paddingRight="@dimen/vs_24"
+        android:paddingBottom="@dimen/vs_20">
+
+        <View
+            android:id="@+id/vSelectBar"
+            android:layout_width="@dimen/vs_4"
+            android:layout_height="@dimen/vs_24"
+            android:background="@drawable/shape_v75_accent_bar"
+            app:layout_constraintBottom_toBottomOf="@+id/title"
+            app:layout_constraintLeft_toLeftOf="parent"
+            app:layout_constraintTop_toTopOf="@+id/title" />
+
+        <TextView
+            android:id="@+id/title"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/vs_10"
+            android:layout_marginLeft="@dimen/vs_10"
+            android:ellipsize="end"
+            android:singleLine="true"
+            android:text="请选择"
+            android:textColor="@android:color/white"
+            android:textSize="@dimen/ts_24"
+            android:textStyle="bold"
+            app:layout_constraintLeft_toRightOf="@+id/vSelectBar"
+            app:layout_constraintRight_toRightOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            tools:text="请选择播放倍速" />
+
+        <View
+            android:id="@+id/vSelectDivider"
+            android:layout_width="0dp"
+            android:layout_height="@dimen/vs_1"
+            android:layout_marginTop="@dimen/vs_14"
+            android:background="#1EFFFFFF"
+            app:layout_constraintLeft_toLeftOf="parent"
+            app:layout_constraintRight_toRightOf="parent"
+            app:layout_constraintTop_toBottomOf="@+id/title" />
+
+        <com.owen.tvrecyclerview.widget.TvRecyclerView
+            android:id="@+id/list"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:layout_marginTop="@dimen/vs_14"
+            android:layout_marginBottom="@dimen/vs_12"
+            android:clipChildren="true"
+            android:clipToPadding="true"
+            android:orientation="vertical"
+            app:layout_constraintBottom_toTopOf="@+id/tvSelectHint"
+            app:layout_constraintLeft_toLeftOf="parent"
+            app:layout_constraintRight_toRightOf="parent"
+            app:layout_constraintTop_toBottomOf="@+id/vSelectDivider"
+            app:tv_horizontalSpacingWithMargins="@dimen/vs_8"
+            app:tv_layoutManager="V7LinearLayoutManager"
+            app:tv_selectedItemIsCentered="true"
+            app:tv_verticalSpacingWithMargins="@dimen/vs_8" />
+
+        <TextView
+            android:id="@+id/tvSelectHint"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:text="确定 应用   ·   返回 关闭"
+            android:textColor="#66CBD5E1"
+            android:textSize="@dimen/ts_14"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintLeft_toLeftOf="parent"
+            app:layout_constraintRight_toRightOf="parent" />
+    </androidx.constraintlayout.widget.ConstraintLayout>
+</FrameLayout>
