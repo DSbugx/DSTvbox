@@ -1,0 +1,1268 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/bg_v75_home_cinema"
+    android:clipChildren="false"
+    android:clipToPadding="false">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:clipChildren="false"
+        android:clipToPadding="false"
+        android:orientation="vertical">
+
+        <!-- 顶栏：与全站 A1 / H2-A / C1 / S1 / F1 / D1 完全一致 -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/vs_64"
+            android:layout_marginTop="@dimen/vs_12"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingLeft="@dimen/vs_50"
+            android:paddingRight="@dimen/vs_50">
+
+            <View
+                android:layout_width="@dimen/vs_4"
+                android:layout_height="@dimen/vs_24"
+                android:layout_marginEnd="@dimen/vs_10"
+                android:layout_marginRight="@dimen/vs_10"
+                android:background="@drawable/shape_v75_accent_bar" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="设置"
+                android:textColor="@android:color/white"
+                android:textSize="@dimen/ts_28"
+                android:textStyle="bold" />
+
+            <Space
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1" />
+
+            <TextView
+                android:id="@+id/tvSettingClock"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="20:01"
+                android:textColor="#CBD5E1"
+                android:textSize="@dimen/ts_22" />
+        </LinearLayout>
+
+        <!-- 主体区：左侧 4 大类液态玻璃导航 + 右侧带白话说明的卡片列表 -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_marginTop="@dimen/vs_10"
+            android:layout_weight="1"
+            android:clipChildren="false"
+            android:clipToPadding="false"
+            android:orientation="horizontal"
+            android:paddingLeft="@dimen/vs_50"
+            android:paddingRight="@dimen/vs_50">
+
+            <!-- 左侧液态玻璃 4 分类导航栏（E2-A：图标对齐 + 垂直居中 + 冰蓝发光竖条） -->
+            <LinearLayout
+                android:layout_width="@dimen/vs_270"
+                android:layout_height="match_parent"
+                android:background="@drawable/bg_v75_hero_glass_card"
+                android:clipChildren="false"
+                android:clipToPadding="false"
+                android:orientation="vertical"
+                android:paddingLeft="@dimen/vs_14"
+                android:paddingTop="@dimen/vs_18"
+                android:paddingRight="@dimen/vs_14"
+                android:paddingBottom="@dimen/vs_16">
+
+                <Space
+                    android:layout_width="match_parent"
+                    android:layout_height="0dp"
+                    android:layout_weight="0.45" />
+
+                <TextView
+                    android:id="@+id/tabSource"
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/vs_60"
+                    android:layout_marginBottom="@dimen/vs_12"
+                    android:background="@drawable/shape_v75_setting_tab"
+                    android:clickable="true"
+                    android:drawableLeft="@drawable/ic_v75_set_source"
+                    android:drawableStart="@drawable/ic_v75_set_source"
+                    android:drawablePadding="@dimen/vs_14"
+                    android:focusable="true"
+                    android:gravity="start|center_vertical"
+                    android:nextFocusDown="@+id/tabPlay"
+                    android:paddingLeft="@dimen/vs_20"
+                    android:paddingRight="@dimen/vs_14"
+                    android:text="片源管理"
+                    android:textColor="@android:color/white"
+                    android:textSize="@dimen/ts_22"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/tabPlay"
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/vs_60"
+                    android:layout_marginBottom="@dimen/vs_12"
+                    android:background="@drawable/shape_v75_setting_tab"
+                    android:clickable="true"
+                    android:drawableLeft="@drawable/ic_v75_set_play"
+                    android:drawableStart="@drawable/ic_v75_set_play"
+                    android:drawablePadding="@dimen/vs_14"
+                    android:focusable="true"
+                    android:gravity="start|center_vertical"
+                    android:nextFocusDown="@+id/tabHabit"
+                    android:nextFocusUp="@+id/tabSource"
+                    android:paddingLeft="@dimen/vs_20"
+                    android:paddingRight="@dimen/vs_14"
+                    android:text="播放设置"
+                    android:textColor="#94A3B8"
+                    android:textSize="@dimen/ts_22" />
+
+                <TextView
+                    android:id="@+id/tabHabit"
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/vs_60"
+                    android:layout_marginBottom="@dimen/vs_12"
+                    android:background="@drawable/shape_v75_setting_tab"
+                    android:clickable="true"
+                    android:drawableLeft="@drawable/ic_v75_set_habit"
+                    android:drawableStart="@drawable/ic_v75_set_habit"
+                    android:drawablePadding="@dimen/vs_14"
+                    android:focusable="true"
+                    android:gravity="start|center_vertical"
+                    android:nextFocusDown="@+id/tabMaint"
+                    android:nextFocusUp="@+id/tabPlay"
+                    android:paddingLeft="@dimen/vs_20"
+                    android:paddingRight="@dimen/vs_14"
+                    android:text="观影习惯"
+                    android:textColor="#94A3B8"
+                    android:textSize="@dimen/ts_22" />
+
+                <TextView
+                    android:id="@+id/tabMaint"
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/vs_60"
+                    android:background="@drawable/shape_v75_setting_tab"
+                    android:clickable="true"
+                    android:drawableLeft="@drawable/ic_v75_set_maint"
+                    android:drawableStart="@drawable/ic_v75_set_maint"
+                    android:drawablePadding="@dimen/vs_14"
+                    android:focusable="true"
+                    android:gravity="start|center_vertical"
+                    android:nextFocusUp="@+id/tabHabit"
+                    android:paddingLeft="@dimen/vs_20"
+                    android:paddingRight="@dimen/vs_14"
+                    android:text="维护与关于"
+                    android:textColor="#94A3B8"
+                    android:textSize="@dimen/ts_22" />
+
+                <Space
+                    android:layout_width="match_parent"
+                    android:layout_height="0dp"
+                    android:layout_weight="1" />
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/vs_1"
+                    android:layout_marginBottom="@dimen/vs_10"
+                    android:background="#1EFFFFFF" />
+
+                <TextView
+                    android:id="@+id/tvSettingSidebarVersion"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center"
+                    android:text="DS·放映厅 · v3.0.0"
+                    android:textColor="#66CBD5E1"
+                    android:textSize="@dimen/ts_14" />
+            </LinearLayout>
+
+            <!-- 右侧内容区：4 个独立分组容器（与左侧等高液态玻璃大卡对称） -->
+            <FrameLayout
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_marginStart="@dimen/vs_24"
+                android:layout_marginLeft="@dimen/vs_24"
+                android:layout_weight="1"
+                android:background="@drawable/bg_v75_hero_glass_card"
+                android:clipChildren="false"
+                android:clipToPadding="false"
+                android:paddingLeft="@dimen/vs_24"
+                android:paddingTop="@dimen/vs_20"
+                android:paddingRight="@dimen/vs_24"
+                android:paddingBottom="@dimen/vs_16">
+
+                <!-- 分类 1：片源管理 -->
+                <LinearLayout
+                    android:id="@+id/panelSource"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:clipChildren="false"
+                    android:clipToPadding="false"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginBottom="@dimen/vs_14"
+                        android:text="片源管理"
+                        android:textColor="@android:color/white"
+                        android:textSize="@dimen/ts_24"
+                        android:textStyle="bold" />
+
+                    <LinearLayout
+                        android:id="@+id/llApi"
+                        android:layout_width="match_parent"
+                        android:layout_height="@dimen/vs_70"
+                        android:layout_marginBottom="@dimen/vs_10"
+                        android:background="@drawable/shape_v75_word_card"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:gravity="center_vertical"
+                        android:nextFocusLeft="@+id/tabSource"
+                        android:orientation="horizontal"
+                        android:paddingLeft="@dimen/vs_20"
+                        android:paddingRight="@dimen/vs_20">
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="片源接口"
+                                android:textColor="@android:color/white"
+                                android:textSize="@dimen/ts_20"
+                                android:textStyle="bold" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="@dimen/vs_2"
+                                android:text="扫码或输入远程影视接口地址"
+                                android:textColor="#88CBD5E1"
+                                android:textSize="@dimen/ts_14" />
+                        </LinearLayout>
+
+                        <TextView
+                            android:id="@+id/tvApi"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:background="@drawable/bg_v75_setting_value_pill"
+                            android:ellipsize="end"
+                            android:maxLines="1"
+                            android:maxWidth="@dimen/vs_340"
+                            android:paddingLeft="@dimen/vs_16"
+                            android:paddingTop="@dimen/vs_6"
+                            android:paddingRight="@dimen/vs_16"
+                            android:paddingBottom="@dimen/vs_6"
+                            android:textColor="#BAE6FD"
+                            android:textSize="@dimen/ts_16" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:id="@+id/llHomeApi"
+                        android:layout_width="match_parent"
+                        android:layout_height="@dimen/vs_70"
+                        android:layout_marginBottom="@dimen/vs_10"
+                        android:background="@drawable/shape_v75_word_card"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:gravity="center_vertical"
+                        android:nextFocusLeft="@+id/tabSource"
+                        android:orientation="horizontal"
+                        android:paddingLeft="@dimen/vs_20"
+                        android:paddingRight="@dimen/vs_20">
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="首页默认片源"
+                                android:textColor="@android:color/white"
+                                android:textSize="@dimen/ts_20"
+                                android:textStyle="bold" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="@dimen/vs_2"
+                                android:text="设置打开首页时默认展示的片单"
+                                android:textColor="#88CBD5E1"
+                                android:textSize="@dimen/ts_14" />
+                        </LinearLayout>
+
+                        <TextView
+                            android:id="@+id/tvHomeApi"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:background="@drawable/bg_v75_setting_value_pill"
+                            android:ellipsize="end"
+                            android:maxLines="1"
+                            android:maxWidth="@dimen/vs_280"
+                            android:paddingLeft="@dimen/vs_16"
+                            android:paddingTop="@dimen/vs_6"
+                            android:paddingRight="@dimen/vs_16"
+                            android:paddingBottom="@dimen/vs_6"
+                            android:textColor="#BAE6FD"
+                            android:textSize="@dimen/ts_16" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:id="@+id/llLocalizeConfig"
+                        android:layout_width="match_parent"
+                        android:layout_height="@dimen/vs_70"
+                        android:layout_marginBottom="@dimen/vs_10"
+                        android:background="@drawable/shape_v75_word_card"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:gravity="center_vertical"
+                        android:nextFocusLeft="@+id/tabSource"
+                        android:orientation="horizontal"
+                        android:paddingLeft="@dimen/vs_20"
+                        android:paddingRight="@dimen/vs_20">
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="本地缓存接口"
+                                android:textColor="@android:color/white"
+                                android:textSize="@dimen/ts_20"
+                                android:textStyle="bold" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="@dimen/vs_2"
+                                android:text="将远程片源一键存至本地，冷启动秒开主页"
+                                android:textColor="#88CBD5E1"
+                                android:textSize="@dimen/ts_14" />
+                        </LinearLayout>
+
+                        <TextView
+                            android:id="@+id/tvLocalizeConfig"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:background="@drawable/bg_v75_setting_toggle_off"
+                            android:paddingLeft="@dimen/vs_16"
+                            android:paddingTop="@dimen/vs_6"
+                            android:paddingRight="@dimen/vs_16"
+                            android:paddingBottom="@dimen/vs_6"
+                            android:text="○ 未本地化"
+                            android:textColor="#94A3B8"
+                            android:textSize="@dimen/ts_16" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:id="@+id/llStoreHouse"
+                        android:layout_width="match_parent"
+                        android:layout_height="@dimen/vs_70"
+                        android:layout_marginBottom="@dimen/vs_10"
+                        android:background="@drawable/shape_v75_word_card"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:gravity="center_vertical"
+                        android:nextFocusLeft="@+id/tabSource"
+                        android:orientation="horizontal"
+                        android:paddingLeft="@dimen/vs_20"
+                        android:paddingRight="@dimen/vs_20">
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="仓库与线路"
+                                android:textColor="@android:color/white"
+                                android:textSize="@dimen/ts_20"
+                                android:textStyle="bold" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="@dimen/vs_2"
+                                android:text="多仓库与多线路接口快速切换管理"
+                                android:textColor="#88CBD5E1"
+                                android:textSize="@dimen/ts_14" />
+                        </LinearLayout>
+
+                        <TextView
+                            android:id="@+id/tvStoreHouse"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:background="@drawable/bg_v75_setting_toggle_off"
+                            android:paddingLeft="@dimen/vs_16"
+                            android:paddingTop="@dimen/vs_6"
+                            android:paddingRight="@dimen/vs_16"
+                            android:paddingBottom="@dimen/vs_6"
+                            android:text="○ 未配置"
+                            android:textColor="#94A3B8"
+                            android:textSize="@dimen/ts_16" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:id="@+id/llApiHistory"
+                        android:layout_width="match_parent"
+                        android:layout_height="@dimen/vs_70"
+                        android:background="@drawable/shape_v75_word_card"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:gravity="center_vertical"
+                        android:nextFocusLeft="@+id/tabSource"
+                        android:orientation="horizontal"
+                        android:paddingLeft="@dimen/vs_20"
+                        android:paddingRight="@dimen/vs_20">
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="历史接口"
+                                android:textColor="@android:color/white"
+                                android:textSize="@dimen/ts_20"
+                                android:textStyle="bold" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="@dimen/vs_2"
+                                android:text="查看并切换之前使用过的片源地址"
+                                android:textColor="#88CBD5E1"
+                                android:textSize="@dimen/ts_14" />
+                        </LinearLayout>
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:background="@drawable/bg_v75_setting_action_pill"
+                            android:paddingLeft="@dimen/vs_16"
+                            android:paddingTop="@dimen/vs_6"
+                            android:paddingRight="@dimen/vs_16"
+                            android:paddingBottom="@dimen/vs_6"
+                            android:text="查看 ›"
+                            android:textColor="#CBD5E1"
+                            android:textSize="@dimen/ts_16" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <!-- 分类 2：播放设置（彻底移除音效/画质，保留 4 项全局底层默认项） -->
+                <LinearLayout
+                    android:id="@+id/panelPlay"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:clipChildren="false"
+                    android:clipToPadding="false"
+                    android:orientation="vertical"
+                    android:visibility="gone">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginBottom="@dimen/vs_14"
+                        android:text="播放设置"
+                        android:textColor="@android:color/white"
+                        android:textSize="@dimen/ts_24"
+                        android:textStyle="bold" />
+
+                    <LinearLayout
+                        android:id="@+id/llPlay"
+                        android:layout_width="match_parent"
+                        android:layout_height="@dimen/vs_70"
+                        android:layout_marginBottom="@dimen/vs_10"
+                        android:background="@drawable/shape_v75_word_card"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:gravity="center_vertical"
+                        android:nextFocusLeft="@+id/tabPlay"
+                        android:orientation="horizontal"
+                        android:paddingLeft="@dimen/vs_20"
+                        android:paddingRight="@dimen/vs_20">
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="播放内核"
+                                android:textColor="@android:color/white"
+                                android:textSize="@dimen/ts_20"
+                                android:textStyle="bold" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="@dimen/vs_2"
+                                android:text="推荐 EXO 内核，4K 10-bit HDR 硬解更稳"
+                                android:textColor="#88CBD5E1"
+                                android:textSize="@dimen/ts_14" />
+                        </LinearLayout>
+
+                        <TextView
+                            android:id="@+id/tvPlay"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:background="@drawable/bg_v75_setting_value_pill"
+                            android:paddingLeft="@dimen/vs_16"
+                            android:paddingTop="@dimen/vs_6"
+                            android:paddingRight="@dimen/vs_16"
+                            android:paddingBottom="@dimen/vs_6"
+                            android:text="EXO播放器 ›"
+                            android:textColor="#BAE6FD"
+                            android:textSize="@dimen/ts_16" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:id="@+id/llScale"
+                        android:layout_width="match_parent"
+                        android:layout_height="@dimen/vs_70"
+                        android:layout_marginBottom="@dimen/vs_10"
+                        android:background="@drawable/shape_v75_word_card"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:gravity="center_vertical"
+                        android:nextFocusLeft="@+id/tabPlay"
+                        android:orientation="horizontal"
+                        android:paddingLeft="@dimen/vs_20"
+                        android:paddingRight="@dimen/vs_20">
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="默认画面比例"
+                                android:textColor="@android:color/white"
+                                android:textSize="@dimen/ts_20"
+                                android:textStyle="bold" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="@dimen/vs_2"
+                                android:text="支持无畸变等比去黑边（1.15x / 1.25x / 1.33x）"
+                                android:textColor="#88CBD5E1"
+                                android:textSize="@dimen/ts_14" />
+                        </LinearLayout>
+
+                        <TextView
+                            android:id="@+id/tvScaleType"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:background="@drawable/bg_v75_setting_value_pill"
+                            android:paddingLeft="@dimen/vs_16"
+                            android:paddingTop="@dimen/vs_6"
+                            android:paddingRight="@dimen/vs_16"
+                            android:paddingBottom="@dimen/vs_6"
+                            android:text="默认 ›"
+                            android:textColor="#BAE6FD"
+                            android:textSize="@dimen/ts_16" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:id="@+id/llMultiPrefetch"
+                        android:layout_width="match_parent"
+                        android:layout_height="@dimen/vs_70"
+                        android:layout_marginBottom="@dimen/vs_14"
+                        android:background="@drawable/shape_v75_word_card"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:gravity="center_vertical"
+                        android:nextFocusLeft="@+id/tabPlay"
+                        android:orientation="horizontal"
+                        android:paddingLeft="@dimen/vs_20"
+                        android:paddingRight="@dimen/vs_20">
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="高速预加载"
+                                android:textColor="@android:color/white"
+                                android:textSize="@dimen/ts_20"
+                                android:textStyle="bold" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="@dimen/vs_2"
+                                android:text="多线程提前缓冲下一段视频，减少等待转圈"
+                                android:textColor="#88CBD5E1"
+                                android:textSize="@dimen/ts_14" />
+                        </LinearLayout>
+
+                        <TextView
+                            android:id="@+id/tvMultiPrefetch"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:background="@drawable/bg_v75_setting_toggle_on"
+                            android:paddingLeft="@dimen/vs_16"
+                            android:paddingTop="@dimen/vs_6"
+                            android:paddingRight="@dimen/vs_16"
+                            android:paddingBottom="@dimen/vs_6"
+                            android:text="● 开启"
+                            android:textColor="#6EE7B7"
+                            android:textSize="@dimen/ts_16"
+                            android:textStyle="bold" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:paddingLeft="@dimen/vs_6"
+                        android:text="提示：画质增强与影院音效请在播放影片时通过底栏「视听增强」边看边调，即时生效"
+                        android:textColor="#66CBD5E1"
+                        android:textSize="@dimen/ts_16" />
+                </LinearLayout>
+
+                <!-- 分类 3：观影习惯 -->
+                <LinearLayout
+                    android:id="@+id/panelHabit"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:clipChildren="false"
+                    android:clipToPadding="false"
+                    android:orientation="vertical"
+                    android:visibility="gone">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginBottom="@dimen/vs_14"
+                        android:text="观影习惯"
+                        android:textColor="@android:color/white"
+                        android:textSize="@dimen/ts_24"
+                        android:textStyle="bold" />
+
+                    <LinearLayout
+                        android:id="@+id/llHomeRec"
+                        android:layout_width="match_parent"
+                        android:layout_height="@dimen/vs_70"
+                        android:layout_marginBottom="@dimen/vs_10"
+                        android:background="@drawable/shape_v75_word_card"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:gravity="center_vertical"
+                        android:nextFocusLeft="@+id/tabHabit"
+                        android:orientation="horizontal"
+                        android:paddingLeft="@dimen/vs_20"
+                        android:paddingRight="@dimen/vs_20">
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="首页推荐数据"
+                                android:textColor="@android:color/white"
+                                android:textSize="@dimen/ts_20"
+                                android:textStyle="bold" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="@dimen/vs_2"
+                                android:text="选择主页默认展示站点推荐、豆瓣热播或观看历史"
+                                android:textColor="#88CBD5E1"
+                                android:textSize="@dimen/ts_14" />
+                        </LinearLayout>
+
+                        <TextView
+                            android:id="@+id/tvHomeRec"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:background="@drawable/bg_v75_setting_value_pill"
+                            android:paddingLeft="@dimen/vs_16"
+                            android:paddingTop="@dimen/vs_6"
+                            android:paddingRight="@dimen/vs_16"
+                            android:paddingBottom="@dimen/vs_6"
+                            android:text="站点推荐 ›"
+                            android:textColor="#BAE6FD"
+                            android:textSize="@dimen/ts_16"
+                            android:textStyle="bold" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:id="@+id/autoSwitchLine"
+                        android:layout_width="match_parent"
+                        android:layout_height="@dimen/vs_70"
+                        android:layout_marginBottom="@dimen/vs_10"
+                        android:background="@drawable/shape_v75_word_card"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:gravity="center_vertical"
+                        android:nextFocusLeft="@+id/tabHabit"
+                        android:orientation="horizontal"
+                        android:paddingLeft="@dimen/vs_20"
+                        android:paddingRight="@dimen/vs_20">
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="卡顿自动换线"
+                                android:textColor="@android:color/white"
+                                android:textSize="@dimen/ts_20"
+                                android:textStyle="bold" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="@dimen/vs_2"
+                                android:text="当前线路失效或加载失败时自动尝试下一条"
+                                android:textColor="#88CBD5E1"
+                                android:textSize="@dimen/ts_14" />
+                        </LinearLayout>
+
+                        <TextView
+                            android:id="@+id/autoSwitchLineText"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:background="@drawable/bg_v75_setting_toggle_on"
+                            android:paddingLeft="@dimen/vs_16"
+                            android:paddingTop="@dimen/vs_6"
+                            android:paddingRight="@dimen/vs_16"
+                            android:paddingBottom="@dimen/vs_6"
+                            android:text="● 开启"
+                            android:textColor="#6EE7B7"
+                            android:textSize="@dimen/ts_16" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:id="@+id/m3u8Ad"
+                        android:layout_width="match_parent"
+                        android:layout_height="@dimen/vs_70"
+                        android:layout_marginBottom="@dimen/vs_10"
+                        android:background="@drawable/shape_v75_word_card"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:gravity="center_vertical"
+                        android:nextFocusLeft="@+id/tabHabit"
+                        android:orientation="horizontal"
+                        android:paddingLeft="@dimen/vs_20"
+                        android:paddingRight="@dimen/vs_20">
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="跳过片头广告"
+                                android:textColor="@android:color/white"
+                                android:textSize="@dimen/ts_20"
+                                android:textStyle="bold" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="@dimen/vs_2"
+                                android:text="自动过滤切片视频中的插播广告片段"
+                                android:textColor="#88CBD5E1"
+                                android:textSize="@dimen/ts_14" />
+                        </LinearLayout>
+
+                        <TextView
+                            android:id="@+id/m3u8AdText"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:background="@drawable/bg_v75_setting_toggle_off"
+                            android:paddingLeft="@dimen/vs_16"
+                            android:paddingTop="@dimen/vs_6"
+                            android:paddingRight="@dimen/vs_16"
+                            android:paddingBottom="@dimen/vs_6"
+                            android:text="○ 关闭"
+                            android:textColor="#94A3B8"
+                            android:textSize="@dimen/ts_16" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:id="@+id/llDns"
+                        android:layout_width="match_parent"
+                        android:layout_height="@dimen/vs_70"
+                        android:layout_marginBottom="@dimen/vs_10"
+                        android:background="@drawable/shape_v75_word_card"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:gravity="center_vertical"
+                        android:nextFocusLeft="@+id/tabHabit"
+                        android:orientation="horizontal"
+                        android:paddingLeft="@dimen/vs_20"
+                        android:paddingRight="@dimen/vs_20">
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="防劫持加速"
+                                android:textColor="@android:color/white"
+                                android:textSize="@dimen/ts_20"
+                                android:textStyle="bold" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="@dimen/vs_2"
+                                android:text="启用加密解析，改善部分片源打不开的问题"
+                                android:textColor="#88CBD5E1"
+                                android:textSize="@dimen/ts_14" />
+                        </LinearLayout>
+
+                        <TextView
+                            android:id="@+id/tvDns"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:background="@drawable/bg_v75_setting_toggle_off"
+                            android:paddingLeft="@dimen/vs_16"
+                            android:paddingTop="@dimen/vs_6"
+                            android:paddingRight="@dimen/vs_16"
+                            android:paddingBottom="@dimen/vs_6"
+                            android:text="○ 关闭"
+                            android:textColor="#94A3B8"
+                            android:textSize="@dimen/ts_16" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:id="@+id/llHistoryNum"
+                        android:layout_width="match_parent"
+                        android:layout_height="@dimen/vs_70"
+                        android:layout_marginBottom="@dimen/vs_10"
+                        android:background="@drawable/shape_v75_word_card"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:gravity="center_vertical"
+                        android:nextFocusLeft="@+id/tabHabit"
+                        android:orientation="horizontal"
+                        android:paddingLeft="@dimen/vs_20"
+                        android:paddingRight="@dimen/vs_20">
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="历史保留条数"
+                                android:textColor="@android:color/white"
+                                android:textSize="@dimen/ts_20"
+                                android:textStyle="bold" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="@dimen/vs_2"
+                                android:text="设置观看历史最多保存的影片数量"
+                                android:textColor="#88CBD5E1"
+                                android:textSize="@dimen/ts_14" />
+                        </LinearLayout>
+
+                        <TextView
+                            android:id="@+id/tvHistoryNum"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:background="@drawable/bg_v75_setting_value_pill"
+                            android:paddingLeft="@dimen/vs_16"
+                            android:paddingTop="@dimen/vs_6"
+                            android:paddingRight="@dimen/vs_16"
+                            android:paddingBottom="@dimen/vs_6"
+                            android:text="30条 ›"
+                            android:textColor="#BAE6FD"
+                            android:textSize="@dimen/ts_16" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:id="@+id/llHistoryMerge"
+                        android:layout_width="match_parent"
+                        android:layout_height="@dimen/vs_70"
+                        android:background="@drawable/shape_v75_word_card"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:gravity="center_vertical"
+                        android:nextFocusLeft="@+id/tabHabit"
+                        android:orientation="horizontal"
+                        android:paddingLeft="@dimen/vs_20"
+                        android:paddingRight="@dimen/vs_20">
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="同名记录合并"
+                                android:textColor="@android:color/white"
+                                android:textSize="@dimen/ts_20"
+                                android:textStyle="bold" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="@dimen/vs_2"
+                                android:text="换源观看同一部影片时合并为一条历史记录"
+                                android:textColor="#88CBD5E1"
+                                android:textSize="@dimen/ts_14" />
+                        </LinearLayout>
+
+                        <TextView
+                            android:id="@+id/tvHistoryMerge"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:background="@drawable/bg_v75_setting_toggle_on"
+                            android:paddingLeft="@dimen/vs_16"
+                            android:paddingTop="@dimen/vs_6"
+                            android:paddingRight="@dimen/vs_16"
+                            android:paddingBottom="@dimen/vs_6"
+                            android:text="● 开启"
+                            android:textColor="#6EE7B7"
+                            android:textSize="@dimen/ts_16" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <!-- 分类 4：维护与关于 -->
+                <LinearLayout
+                    android:id="@+id/panelMaint"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:clipChildren="false"
+                    android:clipToPadding="false"
+                    android:orientation="vertical"
+                    android:visibility="gone">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginBottom="@dimen/vs_14"
+                        android:text="维护与关于"
+                        android:textColor="@android:color/white"
+                        android:textSize="@dimen/ts_24"
+                        android:textStyle="bold" />
+
+                    <LinearLayout
+                        android:id="@+id/llSelfTest"
+                        android:layout_width="match_parent"
+                        android:layout_height="@dimen/vs_70"
+                        android:layout_marginBottom="@dimen/vs_10"
+                        android:background="@drawable/shape_v75_word_card"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:gravity="center_vertical"
+                        android:nextFocusLeft="@+id/tabMaint"
+                        android:orientation="horizontal"
+                        android:paddingLeft="@dimen/vs_20"
+                        android:paddingRight="@dimen/vs_20">
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="播放环境体检"
+                                android:textColor="@android:color/white"
+                                android:textSize="@dimen/ts_20"
+                                android:textStyle="bold" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="@dimen/vs_2"
+                                android:text="一键检测 4K 解码器、网络连通、缓冲与音效状态"
+                                android:textColor="#88CBD5E1"
+                                android:textSize="@dimen/ts_14" />
+                        </LinearLayout>
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:background="@drawable/shape_v75_primary_pill"
+                            android:paddingLeft="@dimen/vs_16"
+                            android:paddingTop="@dimen/vs_6"
+                            android:paddingRight="@dimen/vs_16"
+                            android:paddingBottom="@dimen/vs_6"
+                            android:text="开始体检 ›"
+                            android:textColor="@android:color/white"
+                            android:textSize="@dimen/ts_16"
+                            android:textStyle="bold" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:id="@+id/llClearCache"
+                        android:layout_width="match_parent"
+                        android:layout_height="@dimen/vs_70"
+                        android:layout_marginBottom="@dimen/vs_10"
+                        android:background="@drawable/shape_v75_word_card"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:gravity="center_vertical"
+                        android:nextFocusLeft="@+id/tabMaint"
+                        android:orientation="horizontal"
+                        android:paddingLeft="@dimen/vs_20"
+                        android:paddingRight="@dimen/vs_20">
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="清理缓存"
+                                android:textColor="@android:color/white"
+                                android:textSize="@dimen/ts_20"
+                                android:textStyle="bold" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="@dimen/vs_2"
+                                android:text="清除海报图片与临时播放缓存，释放电视空间"
+                                android:textColor="#88CBD5E1"
+                                android:textSize="@dimen/ts_14" />
+                        </LinearLayout>
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:background="@drawable/bg_v75_setting_action_pill"
+                            android:paddingLeft="@dimen/vs_16"
+                            android:paddingTop="@dimen/vs_6"
+                            android:paddingRight="@dimen/vs_16"
+                            android:paddingBottom="@dimen/vs_6"
+                            android:text="清理 ›"
+                            android:textColor="#CBD5E1"
+                            android:textSize="@dimen/ts_16" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:id="@+id/llBackup"
+                        android:layout_width="match_parent"
+                        android:layout_height="@dimen/vs_70"
+                        android:layout_marginBottom="@dimen/vs_10"
+                        android:background="@drawable/shape_v75_word_card"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:gravity="center_vertical"
+                        android:nextFocusLeft="@+id/tabMaint"
+                        android:orientation="horizontal"
+                        android:paddingLeft="@dimen/vs_20"
+                        android:paddingRight="@dimen/vs_20">
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="备份与恢复"
+                                android:textColor="@android:color/white"
+                                android:textSize="@dimen/ts_20"
+                                android:textStyle="bold" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="@dimen/vs_2"
+                                android:text="导出或恢复收藏、观看记录与接口设置"
+                                android:textColor="#88CBD5E1"
+                                android:textSize="@dimen/ts_14" />
+                        </LinearLayout>
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:background="@drawable/bg_v75_setting_action_pill"
+                            android:paddingLeft="@dimen/vs_16"
+                            android:paddingTop="@dimen/vs_6"
+                            android:paddingRight="@dimen/vs_16"
+                            android:paddingBottom="@dimen/vs_6"
+                            android:text="管理 ›"
+                            android:textColor="#CBD5E1"
+                            android:textSize="@dimen/ts_16" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:id="@+id/llDebugLog"
+                        android:layout_width="match_parent"
+                        android:layout_height="@dimen/vs_70"
+                        android:layout_marginBottom="@dimen/vs_10"
+                        android:background="@drawable/shape_v75_word_card"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:gravity="center_vertical"
+                        android:nextFocusLeft="@+id/tabMaint"
+                        android:orientation="horizontal"
+                        android:paddingLeft="@dimen/vs_20"
+                        android:paddingRight="@dimen/vs_20">
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="导出诊断日志"
+                                android:textColor="@android:color/white"
+                                android:textSize="@dimen/ts_20"
+                                android:textStyle="bold" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="@dimen/vs_2"
+                                android:text="手机扫码查看或下载运行日志以便排错"
+                                android:textColor="#88CBD5E1"
+                                android:textSize="@dimen/ts_14" />
+                        </LinearLayout>
+
+                        <TextView
+                            android:id="@+id/tvDebugLogSize"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:background="@drawable/bg_v75_setting_action_pill"
+                            android:paddingLeft="@dimen/vs_16"
+                            android:paddingTop="@dimen/vs_6"
+                            android:paddingRight="@dimen/vs_16"
+                            android:paddingBottom="@dimen/vs_6"
+                            android:text="0 B ›"
+                            android:textColor="#CBD5E1"
+                            android:textSize="@dimen/ts_16" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:id="@+id/llAbout"
+                        android:layout_width="match_parent"
+                        android:layout_height="@dimen/vs_70"
+                        android:background="@drawable/shape_v75_word_card"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:gravity="center_vertical"
+                        android:nextFocusLeft="@+id/tabMaint"
+                        android:orientation="horizontal"
+                        android:paddingLeft="@dimen/vs_20"
+                        android:paddingRight="@dimen/vs_20">
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="关于应用"
+                                android:textColor="@android:color/white"
+                                android:textSize="@dimen/ts_20"
+                                android:textStyle="bold" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="@dimen/vs_2"
+                                android:text="华为智慧屏 V75 专属 4K 影院版"
+                                android:textColor="#88CBD5E1"
+                                android:textSize="@dimen/ts_14" />
+                        </LinearLayout>
+
+                        <TextView
+                            android:id="@+id/tvAboutVersion"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:background="@drawable/bg_v75_setting_action_pill"
+                            android:paddingLeft="@dimen/vs_16"
+                            android:paddingTop="@dimen/vs_6"
+                            android:paddingRight="@dimen/vs_16"
+                            android:paddingBottom="@dimen/vs_6"
+                            android:text="— ›"
+                            android:textColor="#CBD5E1"
+                            android:textSize="@dimen/ts_16" />
+                    </LinearLayout>
+                </LinearLayout>
+            </FrameLayout>
+        </LinearLayout>
+
+        <!-- 底部极淡遥控操作提示 -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:paddingTop="@dimen/vs_4"
+            android:paddingBottom="@dimen/vs_10"
+            android:text="确定 切换/进入   ·   ◀ 切换分类   ·   返回 退出"
+            android:textColor="#66CBD5E1"
+            android:textSize="@dimen/ts_16" />
+    </LinearLayout>
+</FrameLayout>
